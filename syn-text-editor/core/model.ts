@@ -33,7 +33,12 @@ export interface Marks {
   link?: string;
 }
 export interface Span extends Marks { text: string }
-export interface Cell { spans: Span[]; align?: Exclude<Align, "left"> }
+export interface Cell {
+  spans: Span[];
+  align?: Exclude<Align, "left">;
+  /** how many columns the cell covers (merged cells); absent = one. A row's spans add up to the table's columns. */
+  colSpan?: number;
+}
 
 export interface Block {
   type: BlockType;
@@ -306,14 +311,28 @@ export function cleanBlock(raw: unknown, schema: Schema = FULL_SCHEMA): Block | 
   }
   if (type === "table") {
     const rows = Array.isArray(r.rows) ? r.rows.filter(Array.isArray) as unknown[][] : [];
-    const cols = Math.min(20, Math.max(1, ...rows.map((x) => x.length)));
+    const spanOf = (c: unknown): number => {
+      const n = (c as Record<string, unknown> | null)?.colSpan;
+      return typeof n === "number" && Number.isFinite(n) ? Math.min(20, Math.max(1, Math.floor(n))) : 1;
+    };
+    const cols = Math.min(20, Math.max(1, ...rows.map((x) => x.reduce<number>((n, c) => n + spanOf(c), 0))));
     if (!rows.length) return null;
-    b.rows = rows.slice(0, 200).map((row) => Array.from({ length: cols }, (_, i) => {
-      const c = row[i] as Record<string, unknown> | undefined;
-      const cell: Cell = { spans: c && Array.isArray(c.spans) ? cleanSpans(c.spans, schema) : [] };
-      if (c && schema.has("align") && (c.align === "center" || c.align === "right" || c.align === "justify")) cell.align = c.align;
-      return cell;
-    }));
+    b.rows = rows.slice(0, 200).map((row) => {
+      const out: Cell[] = [];
+      let used = 0;
+      for (const raw of row) {
+        if (used >= cols) break;
+        const c = raw as Record<string, unknown> | undefined;
+        const cell: Cell = { spans: c && Array.isArray(c.spans) ? cleanSpans(c.spans, schema) : [] };
+        if (c && schema.has("align") && (c.align === "center" || c.align === "right" || c.align === "justify")) cell.align = c.align;
+        const span = Math.min(spanOf(c), cols - used);
+        if (span > 1) cell.colSpan = span;
+        out.push(cell);
+        used += span;
+      }
+      while (used++ < cols) out.push({ spans: [] });
+      return out;
+    });
     if (r.head === true) b.head = true;
   }
   return b;

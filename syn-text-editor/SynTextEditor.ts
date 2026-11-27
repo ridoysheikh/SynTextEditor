@@ -14,7 +14,7 @@ import type { Sel } from "./core/ops";
 import type { CellRef } from "./core/table";
 import { createRestStorage, kindOf, type Asset, type AssetKind, type RestStorageOptions, type StorageAdapter } from "./core/storage";
 import type { ComponentsConfig } from "./UI/slots";
-import { COLORS, HIGHLIGHTS, SIZES, loadFonts, resolveFonts, type FontOption, type FontsConfig, type Swatch } from "./core/styles";
+import { COLORS, HIGHLIGHTS, SIZES, loadFonts, resolveFonts, type FontOption, type FontsConfig, type Swatch, type ListNumbering } from "./core/styles";
 import { RichEngine, type EditorState } from "./editor/engine";
 import { captureFrame } from "./view/player";
 import { copyText } from "./view/copy";
@@ -154,6 +154,13 @@ export interface SynTextEditorConfig {
   /** The font menu: a list replaces the defaults; `{ add: [...] }` keeps them and pushes yours. Fonts with `src` are loaded. */
   fonts?: FontsConfig;
   sizes?: number[];
+  /** Digits and ending of ordered lists, e.g. Bangla: `{ digits: "০১২৩৪৫৬৭৮৯", suffix: "।" }`. */
+  numbering?: ListNumbering;
+  /**
+   * Draw the document as a sheet of paper on a desk, with the header and footer given to `render()` on the same sheet.
+   * Sizes are the sheet's own; `zoom` scales the whole sheet to the room there is, as a word processor's does.
+   */
+  page?: PageOptions;
   /** Undo steps kept (default 300). */
   history?: number;
   /**
@@ -223,6 +230,18 @@ export interface UIState {
 const DEFAULT_ACCEPT = "image/*,video/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt,.zip";
 const isAdapter = (s: StorageAdapter | RestStorageOptions): s is StorageAdapter => typeof (s as StorageAdapter).upload === "function";
 
+/** The sheet of `page` mode. Lengths are CSS lengths or px numbers. */
+export interface PageOptions {
+  /** The sheet's width before zoom (default `--se-page-width`). */
+  width?: number | string;
+  /** Its least height before zoom, e.g. one sheet of paper. */
+  minHeight?: number | string;
+  /** The margins around the text (default `--se-page-pad`). The header and footer run the full width. */
+  padding?: number | string;
+  /** 1 = as given. The toolbar and menus are not zoomed. */
+  zoom?: number;
+}
+
 /**
  * Options that update after the editor is made — the hook passes them on whenever your props change, and
  * `editor.setOptions()` takes them directly. `value`, `readOnly` and the callbacks are live too (see the hook).
@@ -230,7 +249,7 @@ const isAdapter = (s: StorageAdapter | RestStorageOptions): s is StorageAdapter 
 export const LIVE_OPTIONS = [
   "preset", "formats", "toolbar", "statusbar", "stickyToolbar", "toolbarWrap", "placeholder", "maxLength", "minHeight",
   "maxHeight", "variant", "spellCheck", "ariaLabel", "theme", "density", "vars", "classNames", "styles", "colors",
-  "highlights", "fonts", "sizes", "storage", "upload", "contextMenu", "components", "dialogs", "embedUrls", "code", "portal",
+  "highlights", "fonts", "sizes", "numbering", "page", "storage", "upload", "contextMenu", "components", "dialogs", "embedUrls", "code", "portal",
 ] as const satisfies readonly (keyof SynTextEditorConfig)[];
 export type LiveOptions = Pick<SynTextEditorConfig, (typeof LIVE_OPTIONS)[number]>;
 
@@ -242,6 +261,16 @@ export function blockFromAsset(a: Asset, kind: AssetKind = kindOf(a.type)): Bloc
     return { type: "video", src: a.url, asset: a.id, ...(poster ? { poster } : {}), spans: [] };
   }
   return { type: "file", src: a.url, name: a.name, mime: a.type, ...(a.size !== undefined ? { bytes: a.size } : {}), asset: a.id, spans: [] };
+}
+
+/** What `editor.render()` takes. */
+export interface RenderProps {
+  className?: string;
+  style?: CSSProperties;
+  /** Drawn on the sheet above the text (a letterhead, a title field): your elements, not part of the document. */
+  pageHeader?: ReactNode;
+  /** Drawn on the sheet below the text (signatures, a page foot). */
+  pageFooter?: ReactNode;
 }
 
 export class SynTextEditor {
@@ -303,6 +332,7 @@ export class SynTextEditor {
     }
     if (!changed.size) return;
     this.derive(false, changed);
+    if (changed.has("numbering")) this.engine?.redraw();
     if (!silent) this.setUI({ rev: this.ui.rev + 1 });   // views subscribed to the UI redraw with the new options
   }
 
@@ -342,6 +372,8 @@ export class SynTextEditor {
       history: this.config.history,
       embedUrls: () => !!this.config.embedUrls,
       code: { get highlight() { return self.config.code?.highlight; } },
+      numbering: () => self.config.numbering,
+      zoom: () => self.config.page?.zoom ?? 1,
       onChange: (d) => {
         this.doc = d;
         const out = isEmptyDoc(d) ? null : d;
@@ -368,12 +400,12 @@ export class SynTextEditor {
   }
 
   /** The editor's UI. Put it where the editor goes: `{editor.render()}`. */
-  render(props: { className?: string; style?: CSSProperties } = {}): ReactElement {
+  render(props: RenderProps = {}): ReactElement {
     // Imported lazily by name so the instance module stays free of UI code for headless use.
     return createElement(SynTextEditor.View!, { editor: this, ...props });
   }
   /** Set by render.tsx — the component `render()` mounts. */
-  static View: ((p: { editor: SynTextEditor; className?: string; style?: CSSProperties }) => ReactElement | null) | null = null;
+  static View: ((p: RenderProps & { editor: SynTextEditor }) => ReactElement | null) | null = null;
 
   isReady() { return this.engine !== null; }
 

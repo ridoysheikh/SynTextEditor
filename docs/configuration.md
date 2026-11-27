@@ -11,7 +11,7 @@ Options are props: change one and the same editor follows — the document, the 
 | `value` | a value different from the one the editor last reported replaces the content |
 | `readOnly` | |
 | `onChange` `onFocus` `onBlur` `onError` | the latest functions are always used |
-| `preset` `formats` `toolbar` `statusbar` `stickyToolbar` `toolbarWrap` `placeholder` `maxLength` `minHeight` `maxHeight` `variant` `spellCheck` `ariaLabel` `theme` `density` `vars` `classNames` `styles` `colors` `highlights` `fonts` `sizes` | compared by value, so inline objects and arrays are fine |
+| `preset` `formats` `toolbar` `statusbar` `stickyToolbar` `toolbarWrap` `placeholder` `maxLength` `minHeight` `maxHeight` `variant` `spellCheck` `ariaLabel` `theme` `density` `vars` `classNames` `styles` `colors` `highlights` `fonts` `sizes` `numbering` `page` | compared by value, so inline objects and arrays are fine |
 | `storage` `upload` `contextMenu` `components` | read when used, so functions inside them are always the latest |
 
 Only `history`, `autoFocus` and `id` are read once. Outside React, or from anywhere with the instance:
@@ -106,6 +106,24 @@ as usual:
 | `highlights` | `Swatch[]` | 9 colours | The highlight palette. |
 | `fonts` | `FontOption[] \| { add: FontOption[] }` | 7 faces | The font menu. A list replaces the defaults; `{ add }` pushes yours after them. A font with `src` is loaded for you. See [custom fonts](customization.md#custom-fonts). |
 | `sizes` | `number[]` | 10–64 | The size menu (any size 8–96 can still be typed). |
+| `numbering` | `{ digits?, suffix? }` | — | Ordered lists in other digits (ten characters for 0–9) and endings: `{ digits: "০১২৩৪৫৬৭৮৯", suffix: "।" }`. |
+
+## Page
+
+`page` draws the document as a sheet of paper on a desk. `render()` takes `pageHeader` and `pageFooter`, drawn on the
+same sheet around the text; they are your elements and never part of the document.
+
+```tsx
+const editor = useSynTextEditor({ page: { width: 595, minHeight: 842, padding: "0 69px", zoom: 1.33 } });
+return editor.render({ pageHeader: <Letterhead />, pageFooter: <Signatures /> });
+```
+
+| option | type | what it does |
+|---|---|---|
+| `page.width` | number (px) or CSS length | The sheet's width before zoom (default `--se-page-width`). |
+| `page.minHeight` | number or CSS length | Its least height, e.g. one sheet of paper. |
+| `page.padding` | number or CSS length | The margins around the text. The header and footer run the full width. |
+| `page.zoom` | number | Scales the sheet; the toolbar and menus stay as they are. |
 
 ## Media
 

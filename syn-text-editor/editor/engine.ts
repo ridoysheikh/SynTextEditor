@@ -16,7 +16,7 @@ import {
 } from "../core/model";
 import * as ops from "../core/ops";
 import { caret, cmp, isCollapsed, ordered, type Active, type Pos, type Sel } from "../core/ops";
-import { listMarkers } from "../core/styles";
+import { listMarkers, type ListNumbering } from "../core/styles";
 import * as tables from "../core/table";
 import { cellAt, cellDoc, withCell, type CellRef } from "../core/table";
 import {
@@ -56,6 +56,10 @@ export interface EngineOptions {
   embedUrls?: () => boolean;
   /** How code blocks are drawn (highlighting). */
   code?: CodeOptions;
+  /** How ordered lists are numbered. */
+  numbering?: () => ListNumbering | undefined;
+  /** The CSS zoom the surface is drawn at (a zoomed page): screen distances are this many times the document's. */
+  zoom?: () => number;
 }
 type Kind = "type" | "space" | "delete" | "size" | "other";
 interface CellSel { ref: CellRef; sel: Sel }
@@ -242,7 +246,7 @@ export class RichEngine {
   // ── drawing ──────────────────────────────────────────────────────────────
   private render() {
     const blocks = this.doc.blocks;
-    const markers = listMarkers(blocks);
+    const markers = listMarkers(blocks, this.opts.numbering?.());
     const used = new Set<HTMLElement>();
     const els = blocks.map((b, i) => {
       let el = this.cache.get(b);
@@ -726,7 +730,7 @@ export class RichEngine {
     const atom = this.atomIndex();
     const t = atom !== null ? this.doc.blocks[atom] : null;
     if (t?.type !== "table" || !t.rows) return null;
-    return { b: atom!, r: t.rows.length - 1, c: t.rows[0].length - 1 };
+    return { b: atom!, r: t.rows.length - 1, c: t.rows[t.rows.length - 1].length - 1 };
   }
   private tableEdit(fn: (d: RichDoc, ref: CellRef) => RichDoc | ops.Result, move: (ref: CellRef) => CellRef = (r) => r) {
     const ref = this.tableRef();
@@ -739,9 +743,15 @@ export class RichEngine {
     this.focus();
   }
   addRow(where: 0 | 1) { this.tableEdit((d, r) => tables.insertRow(d, r.b, r.r, where), (r) => ({ ...r, r: r.r + where })); }
-  addCol(where: 0 | 1) { this.tableEdit((d, r) => tables.insertCol(d, r.b, r.c, where), (r) => ({ ...r, c: r.c + where })); }
+  addCol(where: 0 | 1) { this.tableEdit((d, r) => tables.insertCol(d, r.b, r.c, where, r.r), (r) => ({ ...r, c: r.c + where })); }
   deleteRow() { this.tableEdit((d, r) => tables.deleteRow(d, r.b, r.r), (r) => ({ ...r, r: Math.max(0, r.r - 1) })); }
-  deleteCol() { this.tableEdit((d, r) => tables.deleteCol(d, r.b, r.c), (r) => ({ ...r, c: Math.max(0, r.c - 1) })); }
+  deleteCol() { this.tableEdit((d, r) => tables.deleteCol(d, r.b, r.c, r.r), (r) => ({ ...r, c: Math.max(0, r.c - 1) })); }
+  /** Join the caret's cell with the next one in its row. */
+  mergeCells() { this.tableEdit((d, r) => tables.mergeRight(d, r)); }
+  /** Give the caret's merged cell its columns back. */
+  splitCell() { this.tableEdit((d, r) => tables.splitCell(d, r)); }
+  /** Draw the document again: for options that change how it looks but not what it says. */
+  redraw() { this.render(); this.applySelection(); }
   toggleHeader() { this.tableEdit((d, r) => tables.toggleHead(d, r.b)); }
   deleteTable() { this.tableEdit((d, r) => tables.deleteTable(d, r.b)); }
   private moveToCell(ref: CellRef, atEnd = false) {
@@ -1086,12 +1096,13 @@ export class RichEngine {
           else if (!e.shiftKey) { this.addRow(1); this.moveToCell({ b: ref.b, r: ref.r + 1, c: 0 }); }
         });
       }
-      const rows = this.doc.blocks[ref.b].rows!;
       if (e.key === "ArrowUp" && !e.shiftKey && !cmp(from, to) && !this.lineAbove()) {
-        return act(() => (ref.r > 0 ? this.moveToCell({ ...ref, r: ref.r - 1 }) : this.caretBefore(ref.b)));
+        const over = tables.cellBelow(this.doc, ref, -1);
+        return act(() => (over ? this.moveToCell(over) : this.caretBefore(ref.b)));
       }
       if (e.key === "ArrowDown" && !e.shiftKey && !cmp(from, to) && !this.lineBelow()) {
-        return act(() => (ref.r < rows.length - 1 ? this.moveToCell({ ...ref, r: ref.r + 1 }) : this.caretAfter(ref.b)));
+        const under = tables.cellBelow(this.doc, ref, 1);
+        return act(() => (under ? this.moveToCell(under) : this.caretAfter(ref.b)));
       }
       if (e.key === "ArrowLeft" && !e.shiftKey && from.o === 0 && !cmp(from, to)) {
         const prev = tables.stepCell(this.doc, ref, -1);
@@ -1151,8 +1162,9 @@ export class RichEngine {
     const box = td.getBoundingClientRect();
     const pad = parseFloat(getComputedStyle(td).paddingTop) || 0;
     const lh = parseFloat(getComputedStyle(td).lineHeight) || 20;
-    const top = r.top - box.top - pad < lh * 0.6;
-    const bottom = box.bottom - pad - r.bottom < lh * 0.6;
+    const zoom = this.opts.zoom?.() || 1;
+    const top = (r.top - box.top) / zoom - pad < lh * 0.6;
+    const bottom = (box.bottom - r.bottom) / zoom - pad < lh * 0.6;
     return top && bottom ? "only" : top ? "first" : bottom ? "last" : "middle";
   }
 
@@ -1286,8 +1298,9 @@ export class RichEngine {
     this.selectAtom(b);
     this.resizing = true;
     const blk = this.doc.blocks[b];
-    const startW = media.getBoundingClientRect().width;
-    const startH = media.getBoundingClientRect().height;
+    const zoom = this.opts.zoom?.() || 1;
+    const startW = media.getBoundingClientRect().width / zoom;
+    const startH = media.getBoundingClientRect().height / zoom;
     const ratio = startW / (startH || 1);
     const x0 = e.clientX;
     const y0 = e.clientY;
@@ -1301,8 +1314,8 @@ export class RichEngine {
     let setW = false;
     let setH = false;
     const move = (ev: PointerEvent) => {
-      const dx = (ev.clientX - x0) * sx * k;
-      const dy = (ev.clientY - y0) * sy;
+      const dx = ((ev.clientX - x0) / zoom) * sx * k;
+      const dy = ((ev.clientY - y0) / zoom) * sy;
       const corner = sx !== 0 && sy !== 0;
       setW = sx !== 0;
       setH = sy !== 0 && (!corner || ev.shiftKey) || (!!blk.h && corner);

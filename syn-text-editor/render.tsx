@@ -3,9 +3,9 @@
 // What `editor.render()` mounts: toolbar, find bar, the writing surface (the engine runs on it), the floating
 // bar, status bar and dialogs. Everything reads the instance; nothing is passed in but the instance.
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useEditorValue } from "./hooks";
-import { SynTextEditor } from "./SynTextEditor";
+import { SynTextEditor, type RenderProps } from "./SynTextEditor";
 import { FindBar, LinkDialog, MediaDetailsDialog, PreviewDialog, StatusBar } from "./UI/dialogs";
 import { FloatBar } from "./UI/FloatBar";
 import { CodeBar } from "./UI/CodeBar";
@@ -19,7 +19,7 @@ import { PRESETS } from "./presets";
 const NO_COMPONENTS = {};
 const len = (v: number | string | undefined) => (typeof v === "number" ? `${v}px` : v);
 
-export function EditorView({ editor, className, style }: { editor: SynTextEditor; className?: string; style?: CSSProperties }) {
+export function EditorView({ editor, className, style, pageHeader, pageFooter }: RenderProps & { editor: SynTextEditor }) {
   const c = editor.config;
   const surface = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -48,6 +48,8 @@ export function EditorView({ editor, className, style }: { editor: SynTextEditor
   const statusbar = c.statusbar ?? PRESETS[c.preset ?? "full"].statusbar;
   const layer = { className: cx(editor.themeClass, c.classNames?.layer), style: { ...editor.varStyle, ...c.styles?.layer }, anchor: rootRef, portal: c.portal };
   const modal = ui.modal;
+  // A sheet: asked for by the `page` option, or by giving the page a head or a foot.
+  const sheet = c.page ?? (pageHeader || pageFooter ? {} : null);
 
   return (
     <ComponentsContext.Provider value={c.components ?? NO_COMPONENTS}>
@@ -59,6 +61,7 @@ export function EditorView({ editor, className, style }: { editor: SynTextEditor
             className={cx("se-root", editor.themeClass, c.classNames?.root, className)}
             style={{ ...editor.varStyle, ...c.styles?.root, ...style }}
             data-variant={c.variant ?? "default"}
+            data-page={sheet ? "" : undefined}
             data-fullscreen={ui.fullscreen ? "" : undefined}
             data-disabled={readOnly ? "" : undefined}
             onKeyDown={(e) => {
@@ -80,29 +83,35 @@ export function EditorView({ editor, className, style }: { editor: SynTextEditor
             )}
             {ui.find && <FindBar editor={editor} />}
             <div ref={setScroller} className="se-scroll" style={{ minHeight: len(c.minHeight) ?? (c.variant === "document" ? undefined : "8rem"), maxHeight: ui.fullscreen ? undefined : len(c.maxHeight) }}>
-              <div
-                ref={surface}
-                id={c.id}
-                role="textbox"
-                aria-multiline="true"
-                aria-label={c.ariaLabel ?? "Rich text editor"}
-                aria-readonly={readOnly || undefined}
-                spellCheck={c.spellCheck ?? true}
-                data-placeholder={c.placeholder ?? ""}
-                suppressContentEditableWarning
-                className={cx("se-surface se-content", c.classNames?.surface, c.classNames?.content)}
-                style={{ ...c.styles?.surface, ...c.styles?.content }}
-                onContextMenu={(e) => {
-                  const cfg = c.contextMenu;
-                  if (cfg === false) return;
-                  if (e.shiftKey && (typeof cfg !== "object" || cfg.nativeWithShift !== false)) return;   // the browser's own
-                  if (e.nativeEvent.button === 0 && e.nativeEvent.detail === 0 && e.clientX === 0 && e.clientY === 0) {
-                    if (editor.openContextMenu()) e.preventDefault();                                     // from the keyboard
-                    return;
-                  }
-                  if (editor.openContextMenu(e.clientX, e.clientY, e.target as Element)) e.preventDefault();
-                }}
-              />
+              {/* Always here, so turning the sheet on or off never remounts the surface the engine runs on. */}
+              <div className="se-page" data-on={sheet ? "" : undefined}
+                style={sheet ? { width: len(sheet.width), minHeight: len(sheet.minHeight), zoom: sheet.zoom } : undefined}>
+                {pageHeader !== undefined && <div className="se-page-header">{pageHeader}</div>}
+                <div
+                  ref={surface}
+                  id={c.id}
+                  role="textbox"
+                  aria-multiline="true"
+                  aria-label={c.ariaLabel ?? "Rich text editor"}
+                  aria-readonly={readOnly || undefined}
+                  spellCheck={c.spellCheck ?? true}
+                  data-placeholder={c.placeholder ?? ""}
+                  suppressContentEditableWarning
+                  className={cx("se-surface se-content", c.classNames?.surface, c.classNames?.content)}
+                  style={{ ...(sheet?.padding !== undefined ? { padding: len(sheet.padding) } : {}), ...c.styles?.surface, ...c.styles?.content }}
+                  onContextMenu={(e) => {
+                    const cfg = c.contextMenu;
+                    if (cfg === false) return;
+                    if (e.shiftKey && (typeof cfg !== "object" || cfg.nativeWithShift !== false)) return;   // the browser's own
+                    if (e.nativeEvent.button === 0 && e.nativeEvent.detail === 0 && e.clientX === 0 && e.clientY === 0) {
+                      if (editor.openContextMenu()) e.preventDefault();                                     // from the keyboard
+                      return;
+                    }
+                    if (editor.openContextMenu(e.clientX, e.clientY, e.target as Element)) e.preventDefault();
+                  }}
+                />
+                {pageFooter !== undefined && <div className="se-page-footer">{pageFooter}</div>}
+              </div>
               <FloatBar editor={editor} surface={surfaceEl} scroller={scroller} />
               <CodeBar editor={editor} surface={surfaceEl} scroller={scroller} />
             </div>

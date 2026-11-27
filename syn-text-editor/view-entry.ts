@@ -22,7 +22,7 @@ export { VideoPlayer } from "./view/VideoPlayer";
 export type { VideoPlayerProps } from "./view/VideoPlayer";
 export { safePoster } from "./core/model";
 export { COLORS, HIGHLIGHTS, FONTS, SIZES, colorValue, resolveFonts, fontFamily, fontFaceCSS, fontStylesheets, usedFonts, loadFonts } from "./core/styles";
-export type { Swatch, FontOption, FontFile, FontsConfig } from "./core/styles";
+export type { Swatch, FontOption, FontFile, FontsConfig, ListNumbering } from "./core/styles";
 
 /** Plain text of a stored value (a document, its JSON, or text). */
 export { docToPlain as toPlainText } from "./core/model";

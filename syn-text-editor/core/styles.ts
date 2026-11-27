@@ -214,8 +214,19 @@ export function mediaLayout(b: Block): MediaLayout {
 }
 
 const BULLETS = ["•", "◦", "▪"];
+/** How ordered lists are numbered, for scripts and styles other than "1.": `{ digits: "০১২৩৪৫৬৭৮৯", suffix: "।" }`. */
+export interface ListNumbering {
+  /** ten characters used for 0–9 (lettered and roman levels are left as they are) */
+  digits?: string;
+  /** what follows each number or letter (default ".") */
+  suffix?: string;
+}
+
 /** The marker each list item shows: bullets by depth, numbers counted per depth (restarting after other blocks). */
-export function listMarkers(blocks: Block[]): (string | null)[] {
+export function listMarkers(blocks: Block[], numbering?: ListNumbering): (string | null)[] {
+  const digits = Array.from(numbering?.digits ?? "");
+  const own = (k: number) => (digits.length === 10 ? String(k).replace(/\d/g, (x) => digits[Number(x)]) : String(k));
+  const end = numbering?.suffix ?? ".";
   const n: number[] = [];
   return blocks.map((b) => {
     if (!b.list) { n.length = 0; return null; }
@@ -224,7 +235,7 @@ export function listMarkers(blocks: Block[]): (string | null)[] {
     if (b.list === "ordered") {
       n[d] = (n[d] ?? 0) + 1;
       const k = n[d];
-      return d % 3 === 1 ? `${alpha(k)}.` : d % 3 === 2 ? `${roman(k)}.` : `${k}.`;
+      return `${d % 3 === 1 ? alpha(k) : d % 3 === 2 ? roman(k) : own(k)}${end}`;
     }
     n[d] = 0;
     return b.list === "check" ? "" : BULLETS[d % BULLETS.length];

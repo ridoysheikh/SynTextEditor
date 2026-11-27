@@ -188,6 +188,7 @@ export function patchTable(el: HTMLElement, b: Block) {
       td.contentEditable = "true";
       td.dataset.r = String(r);
       td.dataset.c = String(c);
+      if (td.colSpan !== (cell.colSpan ?? 1)) td.colSpan = cell.colSpan ?? 1;
       if (cell.align) td.dataset.align = cell.align; else delete td.dataset.align;
       if (cellsOf.get(td) !== cell) {
         if (spansText(cell.spans) !== (td.textContent ?? "") || !sameRender(td, cell.spans)) fillSpans(td, cell.spans);

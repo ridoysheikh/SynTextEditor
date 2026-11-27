@@ -14,7 +14,7 @@ import {
   BLOCK_SIZE, cleanBlock, clampSize, clampPx, FULL_SCHEMA, isAtom, normaliseSpans, safeFont, safeLink, safePoster, safeSrc,
   type Block, type BlockType, type Cell, type Marks, type Schema, type Span,
 } from "./model";
-import { blockClass, blockData, cssText, formatBytes, listMarkers, mediaLayout, spanClass, spanStyle } from "./styles";
+import { blockClass, blockData, cssText, formatBytes, listMarkers, mediaLayout, spanClass, spanStyle, type ListNumbering } from "./styles";
 import { blockLanguage, cleanLang, codeLines, type CodeOptions } from "./code";
 
 // ── out ──────────────────────────────────────────────────────────────────────
@@ -26,6 +26,8 @@ export interface HtmlOptions {
   wrap?: boolean;
   /** Code blocks: `{ highlight: false }` writes them without token colours. */
   code?: CodeOptions;
+  /** Digits and ending of ordered lists' `data-marker` (the `<li value>` stays a plain number). */
+  numbering?: ListNumbering;
 }
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -129,7 +131,8 @@ function atomHtml(b: Block, inline: boolean): string {
       const cellCss = 'border:1px solid #d0d4dc;padding:6px 8px;vertical-align:top';
       const cell = (c: Cell, tag: "td" | "th") => {
         const a = c.align ? (inline ? `;text-align:${c.align}` : "") : "";
-        const attrs = inline ? ` style="${cellCss}${a}"` : c.align ? ` data-align="${c.align}"` : "";
+        const across = c.colSpan && c.colSpan > 1 ? ` colspan="${c.colSpan}"` : "";
+        const attrs = across + (inline ? ` style="${cellCss}${a}"` : c.align ? ` data-align="${c.align}"` : "");
         return `<${tag}${attrs}>${spansHtml(c.spans, inline) || (inline ? "&nbsp;" : "")}</${tag}>`;
       };
       const body = rows.map((r, i) => `<tr>${r.map((c) => cell(c, b.head && i === 0 ? "th" : "td")).join("")}</tr>`);
@@ -145,7 +148,8 @@ function atomHtml(b: Block, inline: boolean): string {
 /** Blocks → HTML. Lists are written as `<ul>/<ol>` runs, nesting kept as indentation. */
 export function blocksToHtml(blocks: Block[], opts: HtmlOptions = {}): string {
   const inline = opts.mode === "inline";
-  const markers = listMarkers(blocks);
+  const markers = listMarkers(blocks, opts.numbering);
+  const plain = listMarkers(blocks);
   let html = "";
   let open: string | null = null;
   blocks.forEach((b, i) => {
@@ -164,7 +168,7 @@ export function blocksToHtml(blocks: Block[], opts: HtmlOptions = {}): string {
       const attrs = inline
         ? `${style ? ` style="${style}"` : ""}`
         : ` class="${blockClass(b)}"${dataAttrs(b)} data-marker="${esc(markers[i] ?? "")}"`;
-      html += `<li${attrs}${b.list === "ordered" ? ` value="${(markers[i] ?? "").replace(".", "")}"` : ""}>${box}${inner}</li>`;
+      html += `<li${attrs}${b.list === "ordered" ? ` value="${(plain[i] ?? "").replace(".", "")}"` : ""}>${box}${inner}</li>`;
       return;
     }
     const el = b.type === "quote" ? "blockquote" : b.type === "code" ? "pre" : b.type;
@@ -389,7 +393,8 @@ export function parseNodes(root: Node, base: Partial<Ctx> = {}): Block[] {
         if (i === 0 && cells.length && cells.every((c) => c.tagName === "TH")) head = true;
         rows.push(cells.map((c) => {
           const a = (c.style?.textAlign || c.getAttribute("align") || c.getAttribute("data-align") || "").toLowerCase();
-          return { spans: cellSpans(c, ctx), ...(a === "center" || a === "right" || a === "justify" ? { align: a } : {}) };
+          const across = Number(c.getAttribute("colspan"));
+          return { spans: cellSpans(c, ctx), ...(a === "center" || a === "right" || a === "justify" ? { align: a } : {}), ...(across > 1 ? { colSpan: across } : {}) };
         }));
       });
       if (rows.length) atom({ type: "table", spans: [], rows, ...(head ? { head: true as const } : {}) });

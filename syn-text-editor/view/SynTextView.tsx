@@ -8,7 +8,7 @@ import { VideoPlayer, type VideoPlayerProps } from "./VideoPlayer";
 import { blockText, isAtom, toDoc, type Block, type Cell, type RichDoc, type Span } from "../core/model";
 import { blockLanguage, codeLines, type CodeOptions } from "../core/code";
 import { CodeCopy } from "./CodeCopy";
-import { blockClass, blockData, fontFaceCSS, fontStylesheets, formatBytes, listMarkers, mediaLayout, resolveFonts, spanClass, spanStyle, usedFonts, type FontsConfig } from "../core/styles";
+import { blockClass, blockData, fontFaceCSS, fontStylesheets, formatBytes, listMarkers, mediaLayout, resolveFonts, spanClass, spanStyle, usedFonts, type FontsConfig, type ListNumbering } from "../core/styles";
 
 export interface SynTextViewProps {
   /** A document, its JSON, or plain text. */
@@ -30,6 +30,8 @@ export interface SynTextViewProps {
    * the props plus `Default`, the library's player.
    */
   components?: { VideoPlayer?: ComponentType<VideoPlayerProps & { Default: ComponentType<VideoPlayerProps> }> };
+  /** The editor's `numbering` option: digits and ending of ordered lists. */
+  numbering?: ListNumbering;
   /** Code blocks: `highlight: false` leaves them uncoloured, `copy: false` drops the Copy button. */
   code?: CodeOptions & { copy?: boolean };
 }
@@ -37,10 +39,10 @@ export interface SynTextViewProps {
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 const dataProps = (b: Block) => Object.fromEntries(Object.entries(blockData(b)).map(([k, v]) => [`data-${k}`, v]));
 
-export function SynTextView({ value, className, style, theme = "inherit", density, fallback = null, linkTarget = "_blank", fonts, components, code }: SynTextViewProps) {
+export function SynTextView({ value, className, style, theme = "inherit", density, fallback = null, linkTarget = "_blank", fonts, components, code, numbering }: SynTextViewProps) {
   const doc = toDoc(value);
   if (!doc || !doc.blocks.some((b) => isAtom(b) || b.spans.some((s) => s.text.trim()))) return <>{fallback}</>;
-  const markers = listMarkers(doc.blocks);
+  const markers = listMarkers(doc.blocks, numbering);
   const used = fonts ? usedFonts(resolveFonts(fonts), doc.blocks) : [];
   const faces = fontFaceCSS(used);
   return (
@@ -94,7 +96,7 @@ function BlockView({ block: b, marker, target, player: Player, code, copy }: { b
       const head = b.head && rows.length ? rows[0] : null;
       const body = head ? rows.slice(1) : rows;
       const cell = (c: Cell, Tag: "td" | "th", key: number) => (
-        <Tag key={key} data-align={c.align}>{c.spans.map((s, i) => <SpanView key={i} span={s} target={target} />)}</Tag>
+        <Tag key={key} data-align={c.align} colSpan={c.colSpan}>{c.spans.map((s, i) => <SpanView key={i} span={s} target={target} />)}</Tag>
       );
       return (
         <div className={cls}>

@@ -8,6 +8,19 @@ Install any version from its [GitHub release](https://github.com/ridoysheikh/Syn
 
 ## [Unreleased]
 
+### Added
+
+- **Page mode** — `page: { width, minHeight, padding, zoom }` draws the document as a sheet of paper, and
+  `editor.render({ pageHeader, pageFooter })` puts your own elements on the same sheet above and below the text (a
+  letterhead, a title field, signatures). `zoom` scales the whole sheet, so text sizes keep their meaning; image
+  resizing and the in-cell arrow keys account for it. See `docs/configuration.md`.
+- **Merged table cells** — a cell may carry `colSpan`. Right-click or the table bar: *Merge with next cell* and *Split
+  cell* (`engine.mergeCells()` / `splitCell()`, rows `mergeRight` / `splitCell`). Columns can be added and removed
+  through a merged cell, and `colspan` reads from and writes to HTML.
+- **List numerals** — `numbering: { digits, suffix }` writes ordered lists in other digits and endings (Bangla
+  `১।`), in the editor, `<SynTextView numbering>` and `toHTML(doc, { numbering })`.
+- `--se-toolbar-top`: where a sticky toolbar rests, under a page's own fixed header.
+
 ## [1.0.0] - 2026-11-23
 
 The first stable release. From here on, breaking changes come only with a new major version.

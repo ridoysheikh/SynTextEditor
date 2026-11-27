@@ -7,7 +7,7 @@ import {
   AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowDownToLine, ArrowLeftToLine, ArrowRightToLine, ArrowUp, ArrowUpToLine,
   Bold, Camera, ClipboardPaste, ClipboardType, Code, Code2, Copy, Eraser, ExternalLink, Film, Heading, Image as ImageIcon, Images, Italic,
   Link2, List, ListChecks, ListOrdered, Minus, MoveHorizontal, Paperclip, Pencil, Pilcrow, Plus, Quote, Replace, Scissors,
-  Strikethrough, Subscript, Superscript, Table, TextSelect, Trash2, Type, Underline, Unlink, X,
+  Strikethrough, Subscript, Superscript, Table, TableCellsMerge, TableCellsSplit, TextSelect, Trash2, Type, Underline, Unlink, X,
 } from "lucide-react";
 import { BLOCK_LABEL, type TextType } from "./core/model";
 import { SynTextEditor, type ContextMenuContext, type ContextMenuItem } from "./SynTextEditor";
@@ -18,7 +18,7 @@ export const CONTEXT_ITEM_IDS = [
   "bold", "italic", "underline", "strike", "format", "turnInto", "clear",
   "link", "openLink", "copyLink", "removeLink", "insert",
   "align", "width", "details", "replace", "thumbnail", "openFile", "copyAddress", "moveUp", "moveDown", "delete",
-  "tableInsert", "tableDelete", "header",
+  "tableInsert", "tableDelete", "header", "mergeRight", "splitCell",
   // rows inside submenus — pick them with a list too, and they're lifted out to the top level
   "code", "sup", "sub", "p", "h1", "h2", "h3", "h4", "quote", "bullet", "ordered", "check",
   "image", "video", "file", "table", "hr", "rowAbove", "rowBelow", "colLeft", "colRight", "deleteRow", "deleteCol", "deleteTable",
@@ -131,6 +131,8 @@ export function defaultContextItems(ctx: ContextMenuContext): ContextMenuItem[] 
 
   // Tables
   if (!readOnly && (target === "cell" || target === "table") && engine) {
+    const at = ctx.cell;
+    const row = at ? block?.rows?.[at.r] : undefined;
     add(SEP,
       { id: "tableInsert", label: "Insert row / column", icon: <Plus />, items: [
         { id: "rowAbove", label: "Row above", icon: <ArrowUpToLine />, onSelect: () => engine.addRow(0) },
@@ -145,6 +147,10 @@ export function defaultContextItems(ctx: ContextMenuContext): ContextMenuItem[] 
         { id: "deleteTable", label: "Table", danger: true, onSelect: () => engine.deleteTable() },
       ] },
       { id: "header", label: "Header row", icon: <Heading />, checked: !!block?.head, onSelect: () => engine.toggleHeader() });
+    if (at && row) {
+      if (row[at.c + 1]) add({ id: "mergeRight", label: "Merge with next cell", icon: <TableCellsMerge />, onSelect: () => engine.mergeCells() });
+      if ((row[at.c]?.colSpan ?? 1) > 1) add({ id: "splitCell", label: "Split cell", icon: <TableCellsSplit />, onSelect: () => engine.splitCell() });
+    }
   }
 
   // Media

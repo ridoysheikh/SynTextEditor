@@ -6,7 +6,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import {
   AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowDownToLine, ArrowLeftToLine, ArrowRightToLine, ArrowUp, ArrowUpToLine,
-  ChevronDown, Columns3, Crop, Heading, Image as ImageIcon, Link2, Pencil, Replace, Rows3, Trash2, WrapText,
+  ChevronDown, Columns3, Crop, Heading, Image as ImageIcon, Link2, Pencil, Replace, Rows3, TableCellsMerge, TableCellsSplit, Trash2, WrapText,
 } from "lucide-react";
 import type { Block } from "../core/model";
 import type { SynTextEditor } from "../SynTextEditor";
@@ -78,6 +78,8 @@ function FloatBarBase({ editor, surface, scroller }: { editor: SynTextEditor; su
           )}
         </PopoverButton>
         <ToolButton label="Header row" active={!!block.head} onClick={() => e?.toggleHeader()}><Heading /></ToolButton>
+        <ToolButton label="Merge with next cell" disabled={!state?.cell || !block.rows?.[state.cell.r]?.[state.cell.c + 1]} onClick={() => e?.mergeCells()}><TableCellsMerge /></ToolButton>
+        <ToolButton label="Split cell" disabled={!state?.cell || (block.rows?.[state.cell.r]?.[state.cell.c]?.colSpan ?? 1) < 2} onClick={() => e?.splitCell()}><TableCellsSplit /></ToolButton>
         <span className="se-sep" />
         <ToolButton label="Delete table" onClick={() => e?.deleteTable()}><Trash2 /></ToolButton>
       </>

@@ -125,7 +125,7 @@
   border-bottom: 1px solid var(--se-border);
   border-radius: var(--se-radius-box, var(--se-radius)) var(--se-radius-box, var(--se-radius)) 0 0;
 }
-.se-toolbar[data-sticky] { position: sticky; top: 0; z-index: 5; }
+.se-toolbar[data-sticky] { position: sticky; top: var(--se-toolbar-top, 0px); z-index: 5; }
 .se-toolbar[data-wrap="scroll"] { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 .se-toolbar[data-wrap="scroll"]::-webkit-scrollbar { display: none; }
 .se-root[data-variant="borderless"] .se-toolbar { background: transparent; border-radius: 0; }
@@ -169,6 +169,8 @@
 .se-size-input:focus { outline: none; border-color: var(--se-accent); }
 
 /* ── Writing surface ── */
+/* Out of the way unless the document is drawn as a sheet (`page`). */
+.se-page { display: contents; }
 .se-scroll { position: relative; flex: 1; min-height: 0; overflow: auto; }
 .se-root[data-variant="document"] .se-scroll { padding: var(--se-desk-pad); }
 .se-surface {
@@ -185,6 +187,18 @@
   border: 1px solid var(--se-border); border-radius: 2px;
   box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 8px 24px -12px rgba(0,0,0,.15);
 }
+.se-root[data-page] .se-scroll { padding: var(--se-desk-pad); background: var(--se-surface); }
+.se-root .se-page[data-on] {
+  display: flex; flex-direction: column; position: relative; flex-shrink: 0; margin: 0 auto;
+  width: var(--se-page-width); background: var(--se-bg);
+  border: 1px solid var(--se-border); border-radius: 2px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 8px 24px -12px rgba(0,0,0,.15);
+}
+.se-root .se-page[data-on] > .se-surface {
+  flex: 1 0 auto; width: auto; max-width: none; min-height: 3em; margin: 0; padding: var(--se-page-pad);
+  background: transparent; border: 0; border-radius: 0; box-shadow: none;
+}
+.se-page-header, .se-page-footer { position: relative; flex-shrink: 0; }
 .se-surface[data-empty]::before {
   content: attr(data-placeholder);
   position: absolute; pointer-events: none;

@@ -45,7 +45,8 @@ Every block has a `type` and `spans` (empty for blocks that aren't text).
 `normaliseMedia(block, patch)` makes a patch consistent — a px width replaces a percent one, a fit needs a height,
 wrapping needs left or right — and is what `engine.updateAtom` uses.
 
-A table cell is `{ spans: Span[]; align?: "center" | "right" | "justify" }`. Cells hold one paragraph each; line
+A table cell is `{ spans: Span[]; align?: "center" | "right" | "justify"; colSpan?: number }`; a merged cell carries
+`colSpan`, and each row's spans add up to the table's columns. Cells hold one paragraph each; line
 breaks inside a cell are `\n`.
 
 ## Spans and marks
