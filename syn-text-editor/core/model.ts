@@ -112,7 +112,7 @@ const TYPES = new Set<string>([...TEXT_TYPES, ...ATOM_TYPES]);
 export const isAtom = (b: Block | undefined): boolean => !!b && ATOMS.has(b.type);
 export const isText = (b: Block | undefined): boolean => !!b && !ATOMS.has(b.type);
 
-const SAFE_LINK = /^(https?:\/\/|mailto:|tel:|\/|#)/i;
+const SAFE_LINK = /^(https?:\/\/|mailto:|tel:|\/|#|\.{1,2}\/)/i;
 const SAFE_SRC = /^(https?:\/\/|\/|\.{0,2}\/|blob:|data:(image|video)\/[a-z0-9.+-]+;base64,)/i;
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const TOKEN = /^[a-z][a-z0-9-]{0,23}$/;
@@ -151,7 +151,7 @@ export function normaliseMedia(prev: Block, patch: Partial<Block>): Partial<Bloc
   return p;
 }
 
-/** An address safe to put in href: http(s), mailto, tel, a path, or a bare domain (made https). */
+/** An address safe to put in href: http(s), mailto, tel, a path (`/…`, `./…`, `../…`), or a bare domain (made https). */
 export const safeLink = (href: unknown): string | undefined => {
   const v = (typeof href === "string" ? href : "").trim();
   if (!v) return undefined;

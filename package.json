@@ -33,6 +33,11 @@
       "import": "./dist-lib/view.mjs",
       "require": "./dist-lib/view.cjs"
     },
+    "./markdown": {
+      "types": "./dist-lib/markdown-entry.d.ts",
+      "import": "./dist-lib/markdown.mjs",
+      "require": "./dist-lib/markdown.cjs"
+    },
     "./layout": "./dist-lib/index.css",
     "./theme": "./dist-lib/theme.css",
     "./tailwind": "./dist-lib/tailwind.css"
@@ -64,7 +69,8 @@
     "react-dom": ">=18.0.0"
   },
   "dependencies": {
-    "lucide-react": "^0.469.0"
+    "lucide-react": "^0.469.0",
+    "marked": "^16.4.2"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",

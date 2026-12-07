@@ -8,6 +8,16 @@ Install any version from its [GitHub release](https://github.com/ridoysheikh/Syn
 
 ## [Unreleased]
 
+### Added
+
+- **Markdown in and out** — `@syntext/react/markdown` exports `parseMarkdown`, `toMarkdown`, `markdownKeeps` and
+  `MARKDOWN_FORMATS` (GitHub-flavoured, server-safe). Raw HTML in a source is read as text, and `markdownKeeps` says
+  whether a file can be edited visually without changing the page it renders to. See `docs/markdown.md`.
+
+### Fixed
+
+- Relative links and image addresses that start with `./` or `../` are kept instead of being dropped.
+
 ## [1.1.0] - 2026-12-01
 
 ### Added

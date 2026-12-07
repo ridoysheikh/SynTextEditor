@@ -35,17 +35,18 @@ export default defineConfig({
     outDir: 'dist-lib',
     emptyOutDir: true,
     lib: {
-      // Two entries. `view` is the server-safe half (model, HTML, viewer) — a Server Component importing it
+      // Three entries (`markdown` is on its own so only its users carry the parser). `view` is the server-safe half (model, HTML, viewer) — a Server Component importing it
       // never pulls in the editor, its hooks or "use client".
       entry: {
         index: resolve(__dirname, 'syn-text-editor/library-entry.ts'),
         view: resolve(__dirname, 'syn-text-editor/view-entry.ts'),
+        markdown: resolve(__dirname, 'syn-text-editor/markdown-entry.ts'),
       },
       formats: ['es', 'cjs'],
       fileName: (format, entryName) => `${entryName}.${format === 'es' ? 'mjs' : 'cjs'}`,
     },
     rollupOptions: {
-      external: ['react', 'react-dom', 'react/jsx-runtime', 'lucide-react'],
+      external: ['react', 'react-dom', 'react/jsx-runtime', 'lucide-react', 'marked'],
       output: {
         assetFileNames: 'index.css',
         // The editor entry is client code for Next.js' App Router; the view entry must not be.

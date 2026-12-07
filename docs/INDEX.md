@@ -15,6 +15,7 @@
 | [The right-click menu](context-menu.md) | Default rows per target, turning it off, choosing rows by id, your own rows and submenus, opening it from code |
 | [Storage and media](storage.md) | The four operations, REST endpoints, response shapes, upload limits, examples for Next.js routes and S3 |
 | [API reference](api.md) | The instance, events, hooks, components, the viewer, HTML functions, keyboard shortcuts |
+| [Markdown](markdown.md) | Editing `.md` content: reading and writing Markdown, what it can't hold, checking a file is safe to edit |
 | [The document model](document-model.md) | Blocks, spans and marks; validating on a server; HTML in and out |
 
 The demo app (`pnpm dev`) shows each of these live: a word processor, a basic comment box, a minimal field,

@@ -86,6 +86,17 @@ export default async function Page({ params }) {
 
 `@syntext/react/view` has no hooks and no `"use client"` — render or convert documents on the server with it.
 
+## Markdown
+
+```ts
+import { parseMarkdown, toMarkdown, MARKDOWN_FORMATS } from "@syntext/react/markdown";
+
+const editor = useSynTextEditor({ formats: MARKDOWN_FORMATS, onChange: () => save(toMarkdown(editor.getDoc())) });
+editor.setValue(toDoc({ version: 1, blocks: parseMarkdown(source) }));
+```
+
+Details, and how to tell whether a file is safe to edit visually: [docs/markdown.md](docs/markdown.md).
+
 ## Presets and formats
 
 | preset | for | allows |
