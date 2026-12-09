@@ -21,6 +21,7 @@ Every block has a `type` and `spans` (empty for blocks that aren't text).
 | `video` | video | `src`, `poster?` (thumbnail, an image address), `caption?`, `asset?`, plus the [sizing and layout fields](#image-and-video-size-and-layout) |
 | `file` | attachment | `src`, `name?`, `mime?`, `bytes?`, `asset?` |
 | `table` | table | `rows: Cell[][]`, `head?: true` (first row is a header) |
+| `card` | a card (callout, button, feature…) | `card` (the kind's id), `data` (the kind's field values) — see [cards](cards.md) |
 
 | Field | |
 |---|---|

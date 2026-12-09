@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { useEditorValue } from "./hooks";
 import { SynTextEditor, type RenderProps } from "./SynTextEditor";
 import { FindBar, LinkDialog, MediaDetailsDialog, PreviewDialog, StatusBar } from "./UI/dialogs";
+import { CardDialog } from "./UI/cards";
 import { FloatBar } from "./UI/FloatBar";
 import { CodeBar } from "./UI/CodeBar";
 import { ContextMenu } from "./UI/ContextMenu";
@@ -116,9 +117,10 @@ export function EditorView({ editor, className, style, pageHeader, pageFooter }:
               <CodeBar editor={editor} surface={surfaceEl} scroller={scroller} />
             </div>
             {statusbar && <StatusBar editor={editor} className={c.classNames?.statusbar} style={c.styles?.statusbar} />}
-            {modal?.kind === "gallery" && <MediaGallery editor={editor} filter={modal.filter} replace={modal.replace} thumbnailFor={modal.thumbnailFor} onClose={() => editor.closeModal()} />}
+            {modal?.kind === "gallery" && <MediaGallery editor={editor} filter={modal.filter} replace={modal.replace} thumbnailFor={modal.thumbnailFor} cardPick={modal.cardPick} onClose={() => editor.closeModal()} />}
             {modal?.kind === "link" && <LinkDialog editor={editor} onClose={() => editor.closeModal()} />}
             {modal?.kind === "media" && <MediaDetailsDialog editor={editor} index={modal.index} onClose={() => editor.closeModal()} />}
+            {modal?.kind === "card" && <CardDialog key={`${modal.card}:${modal.index ?? "new"}`} editor={editor} card={modal.card} index={modal.index} draft={modal.draft} onClose={() => editor.closeModal()} />}
             {modal?.kind === "preview" && <PreviewDialog editor={editor} onClose={() => editor.closeModal()} />}
             <ContextMenu editor={editor} />
           </div>

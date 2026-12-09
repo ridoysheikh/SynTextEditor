@@ -52,7 +52,7 @@ export interface ModalProps {
   /** "dialog" (centred, default) or "sheet" (a panel from the right edge). Chosen by the `dialogs` option. */
   variant?: "dialog" | "sheet";
   /** Which dialog this is — "gallery", "link", "media" or "preview" — for a replacement `Modal`. */
-  kind?: "gallery" | "link" | "media" | "preview";
+  kind?: "gallery" | "link" | "media" | "card" | "preview";
 }
 export interface MenuItemProps {
   children: ReactNode;
@@ -95,6 +95,8 @@ export interface StatusBarProps extends EditorPartProps { className?: string; st
 export interface FloatBarProps extends EditorPartProps { surface: HTMLElement | null; scroller: HTMLElement | null }
 export interface DialogProps extends EditorPartProps { onClose: () => void }
 export interface MediaDetailsDialogProps extends DialogProps { index: number }
+/** A card's dialog: a new card of kind `card`, or the card at block `index`; `draft` is what was typed before the library. */
+export interface CardDialogProps extends DialogProps { card: string; index?: number; draft?: Record<string, string> }
 export interface MediaGalleryProps extends DialogProps {
   /** Only this kind (set when opened from the image / video / file tool). */
   filter?: AssetKind;
@@ -102,6 +104,8 @@ export interface MediaGalleryProps extends DialogProps {
   replace?: number;
   /** Choosing an image as the thumbnail of the video at this index. */
   thumbnailFor?: number;
+  /** Choosing the picture of a card's field. */
+  cardPick?: { card: string; index?: number; field: string; draft: Record<string, string> };
 }
 export interface ColorMenuProps {
   kind: "color" | "highlight";
@@ -143,6 +147,7 @@ export interface SynComponents {
   MediaGallery: Replacement<MediaGalleryProps>;
   LinkDialog: Replacement<DialogProps>;
   MediaDetailsDialog: Replacement<MediaDetailsDialogProps>;
+  CardDialog: Replacement<CardDialogProps>;
   PreviewDialog: Replacement<DialogProps>;
 
   /**
@@ -156,5 +161,5 @@ export type SlotName = Exclude<keyof SynComponents, "tools">;
 export const SLOT_NAMES: readonly SlotName[] = [
   "Button", "ToolButton", "Popover", "Modal", "MenuItem", "MenuSeparator", "MenuLabel", "Field", "Slider", "Tooltip",
   "Divider", "ColorPicker", "ColorMenu", "VideoPlayer", "Toolbar", "FindBar", "StatusBar", "FloatBar", "CodeBar", "ContextMenu", "MediaGallery",
-  "LinkDialog", "MediaDetailsDialog", "PreviewDialog",
+  "LinkDialog", "MediaDetailsDialog", "CardDialog", "PreviewDialog",
 ];

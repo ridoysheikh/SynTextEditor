@@ -28,7 +28,7 @@ function FloatBarBase({ editor, surface, scroller }: { editor: SynTextEditor; su
     if (!visible || !surface || !scroller || index === null) { setPos(null); return; }
     const place = () => {
       const el = surface.children[index] as HTMLElement | undefined;
-      const target = (el?.querySelector(".se-figure, .se-file-link, .se-table") as HTMLElement | null) ?? el;
+      const target = (el?.querySelector(".se-figure, .se-file-link, .se-table, .se-card > *") as HTMLElement | null) ?? el;
       if (!target || !bar.current) return;
       const t = target.getBoundingClientRect();
       const s = scroller.getBoundingClientRect();
@@ -54,7 +54,17 @@ function FloatBarBase({ editor, surface, scroller }: { editor: SynTextEditor; su
   const table = block.type === "table";
 
   let tools: ReactNode;
-  if (table) {
+  if (block.type === "card") {
+    tools = (
+      <>
+        <ToolButton label="Edit card" onClick={() => editor.openCard(b)}><Pencil /></ToolButton>
+        <span className="se-sep" />
+        <ToolButton label="Move up" disabled={b === 0} onClick={() => e?.moveAtom(-1, b)}><ArrowUp /></ToolButton>
+        <ToolButton label="Move down" disabled={b >= editor.getDoc().blocks.length - 1} onClick={() => e?.moveAtom(1, b)}><ArrowDown /></ToolButton>
+        <ToolButton label="Remove" kbd="Delete" onClick={() => e?.removeAtom(b)}><Trash2 /></ToolButton>
+      </>
+    );
+  } else if (table) {
     tools = (
       <>
         <PopoverButton label="Rows" icon={<><Rows3 /><ChevronDown className="se-caret" /></>} disabled={!state?.cell && state?.atom == null}>
@@ -145,7 +155,7 @@ function FloatBarBase({ editor, surface, scroller }: { editor: SynTextEditor; su
     );
   }
   return (
-    <div ref={bar} className="se-float" role="toolbar" aria-label={table ? "Table" : "Media"}
+    <div ref={bar} className="se-float" role="toolbar" aria-label={table ? "Table" : block.type === "card" ? "Card" : "Media"}
       style={{ top: pos?.top ?? -9999, left: pos?.left ?? -9999 }} onMouseDown={(ev) => ev.preventDefault()}>
       {tools}
     </div>

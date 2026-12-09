@@ -8,9 +8,10 @@
  *                          { type: "image", src: "https://…/a.jpg", width: 60, spans: [] }] }
  */
 import { cleanLang } from "./code";
+import { cardKind, cardPlain, cleanCardData, type CardData, type CardKind } from "./cards";
 
 export type TextType = "p" | "h1" | "h2" | "h3" | "h4" | "quote" | "code";
-export type AtomType = "hr" | "image" | "video" | "file" | "table";
+export type AtomType = "hr" | "image" | "video" | "file" | "table" | "card";
 export type BlockType = TextType | AtomType;
 export type Align = "left" | "center" | "right" | "justify";
 export type ListKind = "bullet" | "ordered" | "check";
@@ -82,6 +83,11 @@ export interface Block {
   lineNumbers?: false;
   /** code: long lines wrap instead of scrolling sideways */
   lineWrap?: true;
+  // ── card ──
+  /** card: the kind's id (`callout`, `button`, … or one of your own) */
+  card?: string;
+  /** card: the values of the kind's fields */
+  data?: CardData;
   // ── table ──
   rows?: Cell[][];
   /** the first row is a header */
@@ -94,7 +100,7 @@ export type MarkKey = (typeof MARK_KEYS)[number];
 export const TOGGLES = ["bold", "italic", "underline", "strike", "code"] as const;
 export type Toggle = (typeof TOGGLES)[number];
 export const TEXT_TYPES: TextType[] = ["p", "h1", "h2", "h3", "h4", "quote", "code"];
-export const ATOM_TYPES: AtomType[] = ["hr", "image", "video", "file", "table"];
+export const ATOM_TYPES: AtomType[] = ["hr", "image", "video", "file", "table", "card"];
 export const MAX_INDENT = 6;
 export const SIZE_MIN = 8;
 export const SIZE_MAX = 96;
@@ -104,7 +110,7 @@ export const BLOCK_LABEL: Record<TextType, string> = {
 };
 /** The size text has in each block when no size is set — keep in step with layout.css. */
 export const BLOCK_SIZE: Record<BlockType, number> = {
-  p: 15, h1: 30, h2: 24, h3: 19, h4: 16, quote: 15, code: 13, hr: 15, image: 15, video: 15, file: 15, table: 14,
+  p: 15, h1: 30, h2: 24, h3: 19, h4: 16, quote: 15, code: 13, hr: 15, image: 15, video: 15, file: 15, table: 14, card: 15,
 };
 
 const ATOMS = new Set<string>(ATOM_TYPES);
@@ -209,6 +215,7 @@ export function docToPlain(d: RichDoc | null | undefined): string {
     if (b.type === "hr") return "—";
     if (b.type === "image" || b.type === "video") return b.caption || b.alt || "";
     if (b.type === "file") return b.name || b.src || "";
+    if (b.type === "card") { const k = cardKind(b.card); return k ? cardPlain(k, b.data ?? {}) : ""; }
     if (b.type === "table") return (b.rows ?? []).map((r) => r.map((c) => spansText(c.spans).replace(/\n/g, " ")).join("\t")).join("\n");
     const depth = b.indent ?? 0;
     n.length = b.list ? depth + 1 : 0;
@@ -249,13 +256,18 @@ export type Format =
 export const ALL_FORMATS: Format[] = [
   "bold", "italic", "underline", "strike", "code", "script", "size", "font", "color", "highlight", "link",
   "p", "h1", "h2", "h3", "h4", "quote", "code", "bullet", "ordered", "check", "align", "indent",
-  "hr", "image", "video", "file", "table",
+  "hr", "image", "video", "file", "table", "card",
 ];
-export interface Schema { has: (f: Format) => boolean; formats: ReadonlySet<Format> }
-export const schemaOf = (formats?: readonly Format[] | null): Schema => {
+export interface Schema {
+  has: (f: Format) => boolean;
+  formats: ReadonlySet<Format>;
+  /** Card kinds of your own, beside the built-in ones (see `core/cards`). */
+  cards?: readonly CardKind[];
+}
+export const schemaOf = (formats?: readonly Format[] | null, cards?: readonly CardKind[] | null): Schema => {
   const set = new Set<Format>(formats ?? ALL_FORMATS);
   set.add("p");
-  return { has: (f) => set.has(f), formats: set };
+  return { has: (f) => set.has(f), formats: set, ...(cards?.length ? { cards } : {}) };
 };
 export const FULL_SCHEMA = schemaOf(null);
 
@@ -308,6 +320,13 @@ export function cleanBlock(raw: unknown, schema: Schema = FULL_SCHEMA): Block | 
     }
     if (typeof r.bytes === "number" && Number.isFinite(r.bytes) && r.bytes >= 0) b.bytes = Math.floor(r.bytes);
     if (type === "video") { const poster = safePoster(r.poster as string); if (poster) b.poster = poster; }
+  }
+  if (type === "card") {
+    const kind = cardKind(typeof r.card === "string" ? r.card : undefined, schema.cards);
+    if (!kind) return null;
+    const data = cleanCardData(kind, r.data);
+    if (!Object.keys(data).length) return null;
+    return { type: "card", card: kind.id, data, spans: [] };
   }
   if (type === "table") {
     const rows = Array.isArray(r.rows) ? r.rows.filter(Array.isArray) as unknown[][] : [];

@@ -42,7 +42,8 @@ function Note({ dark, compact, locked }: Props) {
 |---|---|---|---|
 | `value` | `RichDoc \| string \| null` | empty | The document, its JSON string, or plain text. Live: see [controlled](getting-started.md#controlled-or-uncontrolled). |
 | `preset` | `"full" \| "standard" \| "basic" \| "minimal"` | `"full"` | What the editor allows and its toolbar. See [presets](customization.md#presets-and-formats). |
-| `formats` | `Format[]` | the preset's | What the document may hold. Overrides the preset. Paste and shortcuts keep to it. |
+| `formats` | `Format[]` | the preset's | What the document may hold. Overrides the preset. Paste and shortcuts keep to it. `"card"` allows [cards](cards.md). |
+| `cards` | `CardKind[]` | — | Your own [card kinds](cards.md#your-own-kinds), beside the built-in ones. Pass the same list to `<SynTextView cards>` and `toHTML`. |
 | `placeholder` | `string` | — | Shown while the editor is empty. |
 | `maxLength` | `number` | — | Characters of text. The status bar counts toward it and turns red past it. Not enforced while typing — validate on submit. |
 | `history` | `number` | `300` | Undo steps kept. |

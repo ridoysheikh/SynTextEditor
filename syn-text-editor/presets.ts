@@ -10,7 +10,7 @@ export type ToolId =
   | "bold" | "italic" | "underline" | "strike" | "code" | "sub" | "sup"
   | "color" | "highlight"
   | "align" | "bullet" | "ordered" | "check" | "outdent" | "indent"
-  | "quote" | "codeblock" | "link" | "image" | "video" | "file" | "media" | "table" | "hr"
+  | "quote" | "codeblock" | "link" | "image" | "video" | "file" | "media" | "table" | "hr" | "card"
   | "painter" | "clear" | "find" | "preview" | "fullscreen"
   /** A flexible gap: tools in the groups after it sit at the right edge. */
   | "spacer"
@@ -31,7 +31,7 @@ export const PRESETS: Record<PresetName, Preset> = {
       ["bold", "italic", "underline", "strike", "code", "sub", "sup"],
       ["color", "highlight"],
       ["align", "bullet", "ordered", "check", "outdent", "indent"],
-      ["link", "media", "table", "hr"],
+      ["link", "media", "table", "card", "hr"],
       ["painter", "clear"],
       ["find", "preview", "fullscreen"],
     ],
@@ -71,6 +71,6 @@ export const TOOL_FORMAT: Partial<Record<ToolId, Format | Format[]>> = {
   color: "color", highlight: "highlight", font: "font", size: "size", align: "align",
   bullet: "bullet", ordered: "ordered", check: "check", outdent: "indent", indent: "indent",
   quote: "quote", codeblock: "code", link: "link", image: "image", video: "video", file: "file",
-  media: ["image", "video", "file"], table: "table", hr: "hr",
+  media: ["image", "video", "file"], table: "table", hr: "hr", card: "card",
   block: ["h1", "h2", "h3", "h4", "quote", "code"],
 };

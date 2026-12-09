@@ -8,6 +8,26 @@ Install any version from its [GitHub release](https://github.com/ridoysheikh/Syn
 
 ## [Unreleased]
 
+### Added
+
+- **Cards** — a new `card` block made of named fields, edited through one dialog with a live preview: **callout**,
+  **button**, **feature** (picture, text, link), **testimonial**, **signature** and **banner**. Toolbar tool `card`,
+  *Insert → Card* and *Edit card…* in the right-click menu, a bar over a selected card, double-click to edit.
+  `editor.insertCard`, `updateCard`, `openCard`, `cardKinds`. A picture field takes an upload, the library or an
+  address. See `docs/cards.md`.
+- **Your own card kinds** — `cards: [kind]` on the editor, `<SynTextView cards>`, `toHTML(doc, { cards })` and
+  `schemaOf(formats, cards)`. A kind is its fields, their defaults and a pure `html(data, { inline })`; its dialog
+  is made from the field list (`text`, `textarea`, `url`, `image`, `select`, `color`, `switch`, `when`, `required`).
+  A kind with a built-in's id replaces it. Helpers `esc`, `lines`, `h` and `CardKind` are exported.
+- **Email-ready cards** — in `inline` mode every card is written as tables with inline styles (no classes, no
+  stylesheet), and the outer element carries the kind and values (`data-card`, `data-cdata`) so the HTML reads back
+  into the same card.
+- Slots `CardDialog` and `components.tools.card`; dialog kind `"card"`; `CardPick` for a card's library pick.
+
+### Changed
+
+- `schemaOf` takes the card kinds as a second argument; `Schema.cards` carries them.
+
 ## [1.2.0] - 2026-12-07
 
 ### Added

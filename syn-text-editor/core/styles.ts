@@ -178,7 +178,7 @@ export const cssText = (style: Record<string, string>) =>
   Object.entries(style).map(([k, v]) => `${k.replace(/[A-Z]/g, (x) => `-${x.toLowerCase()}`)}:${v}`).join(";");
 
 /** The block element's class; everything else that varies is a data attribute layout.css reads. */
-export const blockClass = (b: Block) => `se-blk se-${b.type}${b.list ? ` se-li se-li-${b.list}` : ""}`;
+export const blockClass = (b: Block) => `se-blk se-${b.type}${b.type === "card" && b.card ? ` se-k-${b.card}` : ""}${b.list ? ` se-li se-li-${b.list}` : ""}`;
 
 /** The data attributes a block element carries (align, list depth, checked). */
 export function blockData(b: Block): Record<string, string> {

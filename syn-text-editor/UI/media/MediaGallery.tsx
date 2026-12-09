@@ -18,7 +18,7 @@ const PAGE = 24;
 const KIND_LABEL: Record<AssetKind, string> = { image: "Images", video: "Videos", file: "Files" };
 const KIND_ICON = { image: ImageIcon, video: Film, file: File };
 
-function MediaGalleryBase({ editor, filter, replace, thumbnailFor, onClose: close }: {
+function MediaGalleryBase({ editor, filter, replace, thumbnailFor, cardPick, onClose: close }: {
   editor: SynTextEditor;
   /** Only this kind (set when opened from the image / video / file tool). */
   filter?: AssetKind;
@@ -26,13 +26,16 @@ function MediaGalleryBase({ editor, filter, replace, thumbnailFor, onClose: clos
   replace?: number;
   /** Choosing an image as the thumbnail of the video at this index; closing goes back to its details. */
   thumbnailFor?: number;
+  /** Choosing the picture of a card's field; closing goes back to the card's dialog. */
+  cardPick?: import("../../SynTextEditor").CardPick;
   onClose: () => void;
 }) {
   const storage = editor.storage;
   const replacing = replace !== undefined;
   const thumb = thumbnailFor !== undefined;
-  const onClose = thumb ? () => editor.openMediaDetails(thumbnailFor!) : close;
-  const lockedKind = thumb ? "image" : filter ?? (replacing ? (editor.getDoc().blocks[replace!]?.type as AssetKind | undefined) : undefined);
+  const one = thumb || !!cardPick;                                  // a single picture is wanted, not a block
+  const onClose = thumb ? () => editor.openMediaDetails(thumbnailFor!) : cardPick ? () => editor.returnToCard(cardPick) : close;
+  const lockedKind = one ? "image" : filter ?? (replacing ? (editor.getDoc().blocks[replace!]?.type as AssetKind | undefined) : undefined);
   const kinds = (["image", "video", "file"] as const).filter((k) => editor.schema.has(k));
   const [tab, setTab] = useState<Tab>(storage ? "library" : "upload");
   const [kind, setKind] = useState<AssetKind | undefined>(lockedKind);
@@ -73,7 +76,7 @@ function MediaGalleryBase({ editor, filter, replace, thumbnailFor, onClose: clos
     setConfirm(null);
     setPicked((p) => {
       const has = p.some((x) => x.id === a.id);
-      if (!multi || replacing || thumb) return has && p.length === 1 ? [] : [a];
+      if (!multi || replacing || one) return has && p.length === 1 ? [] : [a];
       return has ? p.filter((x) => x.id !== a.id) : [...p, a];
     });
     setDetail(a);
@@ -99,6 +102,7 @@ function MediaGalleryBase({ editor, filter, replace, thumbnailFor, onClose: clos
 
   const insert = (assets: Asset[]) => {
     if (!assets.length) return;
+    if (cardPick) { editor.returnToCard(cardPick, assets[0].url); return; }
     if (thumb) {
       editor.setVideoThumbnail(thumbnailFor!, assets[0].url);
     } else if (replacing) {
@@ -117,12 +121,12 @@ function MediaGalleryBase({ editor, filter, replace, thumbnailFor, onClose: clos
     if (!assets.length) return;
     if (!storage) { insert(assets); return; }                       // inline files: nothing to browse — straight in
     setItems((xs) => [...assets, ...xs.filter((x) => !assets.some((a) => a.id === x.id))]);
-    setPicked(replacing || thumb ? assets.slice(0, 1) : assets);
+    setPicked(replacing || one ? assets.slice(0, 1) : assets);
     setDetail(assets[0]);
     setTab("library");
   };
 
-  const title = thumb ? "Choose a thumbnail" : replacing ? "Replace file" : lockedKind ? `Insert ${lockedKind === "file" ? "file" : lockedKind}` : "Media library";
+  const title = cardPick ? "Choose a picture" : thumb ? "Choose a thumbnail" : replacing ? "Replace file" : lockedKind ? `Insert ${lockedKind === "file" ? "file" : lockedKind}` : "Media library";
   return (
     <Modal title={title} onClose={onClose} width={860} kind="gallery" variant={editor.dialogVariant("gallery")}
       footer={
@@ -130,7 +134,7 @@ function MediaGalleryBase({ editor, filter, replace, thumbnailFor, onClose: clos
           {tab === "library" && <span className="se-hint">{picked.length ? `${picked.length} selected` : storage ? "Click to select · Ctrl/⌘-click for several" : ""}</span>}
           <span className="se-tb-spacer" />
           <Button onClick={onClose}>Cancel</Button>
-          {tab === "library" && <Button tone="primary" disabled={!picked.length} onClick={() => insert(picked)}>{thumb ? "Use as thumbnail" : replacing ? "Replace" : picked.length > 1 ? `Insert ${picked.length}` : "Insert"}</Button>}
+          {tab === "library" && <Button tone="primary" disabled={!picked.length} onClick={() => insert(picked)}>{cardPick ? "Use this picture" : thumb ? "Use as thumbnail" : replacing ? "Replace" : picked.length > 1 ? `Insert ${picked.length}` : "Insert"}</Button>}
         </>
       }>
       <div className="se-tabs" role="tablist">

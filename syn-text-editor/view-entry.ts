@@ -10,6 +10,10 @@ export type { CodeLanguage, CodeOptions, CodeLine, CodePiece, Token, TokenKind }
 export { mountCode, codeTextOf } from "./view/code-mount";
 export { copyText } from "./view/copy";
 export type { HtmlOptions } from "./core/html";
+export {
+  BUILTIN_CARDS, cardRegistry, cardKind, cardHtml, cardPlain, cleanCardData, cleanField, cardProblem, newCardData, fieldShown, TONES as CARD_TONES, esc as cardEscape, lines as cardLines, h as cardElement,
+} from "./core/cards";
+export type { CardKind, CardField, CardFieldType, CardData, CardRender } from "./core/cards";
 
 export {
   toDoc, isDoc, emptyDoc, isEmptyDoc, docToPlain, docLength, docWords, plainToDoc, cleanBlock, schemaOf, safeLink, safeSrc,

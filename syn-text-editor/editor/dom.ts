@@ -11,16 +11,17 @@ import type { Pos } from "../core/ops";
 import { blockClass, blockData, formatBytes, mediaLayout, spanClass, spanStyle } from "../core/styles";
 import type { CellRef } from "../core/table";
 import { blockLanguage, codeLines, type CodeOptions } from "../core/code";
+import { cardKind, cleanCardData, type CardKind } from "../core/cards";
 
 const FILE_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/></svg>';
 
 /** A block's element — its frame (class, marker, data) is set by `frame`. */
-export function buildBlock(b: Block, code?: CodeOptions): HTMLElement {
+export function buildBlock(b: Block, code?: CodeOptions, cards?: readonly CardKind[]): HTMLElement {
   const el = document.createElement("div");
   el.dataset.type = b.type;
   if (isAtom(b)) {
     el.contentEditable = "false";
-    buildAtom(el, b);
+    buildAtom(el, b, cards);
     return el;
   }
   if (b.type === "code") { fillCode(el, b, code); return el; }
@@ -82,7 +83,13 @@ function buildSpan(s: Span): HTMLElement {
   return el;
 }
 
-function buildAtom(el: HTMLElement, b: Block) {
+function buildAtom(el: HTMLElement, b: Block, cards?: readonly CardKind[]) {
+  if (b.type === "card") {
+    // The kind writes escaped markup (the same the viewer and the export use), so setting it as HTML is safe.
+    const kind = cardKind(b.card, cards);
+    if (kind) el.innerHTML = kind.html(cleanCardData(kind, b.data), { inline: false });
+    return;
+  }
   if (b.type === "hr") { el.append(document.createElement("hr")); return; }
   if (b.type === "image" || b.type === "video") {
     const fig = document.createElement("figure");

@@ -4,12 +4,13 @@
 // what the editor allows, then the host's `contextMenu.items` applied on top. The menu itself is UI/ContextMenu.
 
 import {
-  AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowDownToLine, ArrowLeftToLine, ArrowRightToLine, ArrowUp, ArrowUpToLine,
+  AlignCenter, AlignLeft, AlignRight, AppWindow, ArrowDown, ArrowDownToLine, ArrowLeftToLine, ArrowRightToLine, ArrowUp, ArrowUpToLine,
   Bold, Camera, ClipboardPaste, ClipboardType, Code, Code2, Copy, Eraser, ExternalLink, Film, Heading, Image as ImageIcon, Images, Italic,
   Link2, List, ListChecks, ListOrdered, Minus, MoveHorizontal, Paperclip, Pencil, Pilcrow, Plus, Quote, Replace, Scissors,
   Strikethrough, Subscript, Superscript, Table, TableCellsMerge, TableCellsSplit, TextSelect, Trash2, Type, Underline, Unlink, X,
 } from "lucide-react";
 import { BLOCK_LABEL, type TextType } from "./core/model";
+import { CardIcon } from "./UI/cards";
 import { SynTextEditor, type ContextMenuContext, type ContextMenuItem } from "./SynTextEditor";
 
 /** Every built-in row, by id — for `contextMenu.items: ["cut", "copy", "separator", "bold"]`. */
@@ -21,7 +22,7 @@ export const CONTEXT_ITEM_IDS = [
   "tableInsert", "tableDelete", "header", "mergeRight", "splitCell",
   // rows inside submenus — pick them with a list too, and they're lifted out to the top level
   "code", "sup", "sub", "p", "h1", "h2", "h3", "h4", "quote", "bullet", "ordered", "check",
-  "image", "video", "file", "table", "hr", "rowAbove", "rowBelow", "colLeft", "colRight", "deleteRow", "deleteCol", "deleteTable",
+  "image", "video", "file", "table", "card", "editCard", "removeCard", "hr", "rowAbove", "rowBelow", "colLeft", "colRight", "deleteRow", "deleteCol", "deleteTable",
 ] as const;
 export type ContextItemId = (typeof CONTEXT_ITEM_IDS)[number];
 
@@ -70,7 +71,7 @@ export function defaultContextItems(ctx: ContextMenuContext): ContextMenuItem[] 
   const add = (...items: (ContextMenuItem | false | null | undefined)[]) => { for (const i of items) if (i) out.push(i); };
 
   // Clipboard
-  const atom = target === "image" || target === "video" || target === "file" || target === "rule" || target === "table";
+  const atom = target === "image" || target === "video" || target === "file" || target === "rule" || target === "table" || target === "card";
   if (!readOnly) add({ id: "cut", label: "Cut", icon: <Scissors />, kbd: k("Ctrl+X"), disabled: !ctx.hasSelection && !atom, onSelect: () => clip(ed, "cut") });
   add({ id: "copy", label: "Copy", icon: <Copy />, kbd: k("Ctrl+C"), disabled: !ctx.hasSelection && !atom, onSelect: () => clip(ed, "copy") });
   if (!readOnly && !atom) {
@@ -125,6 +126,7 @@ export function defaultContextItems(ctx: ContextMenuContext): ContextMenuItem[] 
     if (has("video")) ins.push({ id: "video", label: "Video…", icon: <Film />, onSelect: () => ed.openGallery("video") });
     if (has("file")) ins.push({ id: "file", label: "File…", icon: <Paperclip />, onSelect: () => ed.openGallery("file") });
     if (has("table")) ins.push({ id: "table", label: "Table (3 × 3)", icon: <Table />, onSelect: () => ed.insertTable(3, 3) });
+    if (has("card")) ins.push({ id: "card", label: "Card", icon: <AppWindow />, items: ed.cardKinds().map((c): ContextMenuItem => ({ id: `card:${c.id}`, label: `${c.label}…`, icon: <CardIcon kind={c} />, onSelect: () => ed.openCard(c.id) })) });
     if (has("hr")) ins.push({ id: "hr", label: "Horizontal line", icon: <Minus />, onSelect: () => ed.insertRule() });
     if (ins.length) add(SEP, { id: "insert", label: "Insert", icon: <Plus />, items: ins });
   }
@@ -151,6 +153,12 @@ export function defaultContextItems(ctx: ContextMenuContext): ContextMenuItem[] 
       if (row[at.c + 1]) add({ id: "mergeRight", label: "Merge with next cell", icon: <TableCellsMerge />, onSelect: () => engine.mergeCells() });
       if ((row[at.c]?.colSpan ?? 1) > 1) add({ id: "splitCell", label: "Split cell", icon: <TableCellsSplit />, onSelect: () => engine.splitCell() });
     }
+  }
+
+  // Cards
+  if (target === "card" && block && index !== null && !readOnly) {
+    add(SEP, { id: "editCard", label: "Edit card…", icon: <Pencil />, onSelect: () => ed.openCard(index) });
+    if (engine) add({ id: "removeCard", label: "Remove card", icon: <Trash2 />, danger: true, onSelect: () => engine.removeAtom(index) });
   }
 
   // Media

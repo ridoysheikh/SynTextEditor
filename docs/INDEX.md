@@ -10,6 +10,7 @@
 | [Customization](customization.md) | Presets and formats, toolbar layouts and tool ids, building your own toolbar, per-part classes and styles, palettes, custom web fonts (`fonts: { add }`, `src`), the class-name reference |
 | [Your own components](components.md) | Every UI part as a replaceable slot: wrap the default or draw your own (buttons, tooltips, menus, dialogs, sliders, colour picker, toolbar, single tools), live |
 | [Code blocks](code-blocks.md) | The editor-pane code block: languages and highlighting, line numbers, wrap, file names, Copy, editing keys, the HTML it writes, `mountCode` |
+| [Cards](cards.md) | Callout, button, feature, testimonial, signature and banner cards; the dialog; your own kinds; the HTML they write |
 | [Video](video.md) | Thumbnails (frame, upload, library, link), the slim player, keyboard, `--se-player-*` variables, your own player, servers and `toHTML` |
 | [Dialogs and modals](configuration.md#where-menus-and-dialogs-go) | Using the editor inside a host's modal (Radix, Headless UI, MUI, `<dialog>`): the `portal` option |
 | [The right-click menu](context-menu.md) | Default rows per target, turning it off, choosing rows by id, your own rows and submenus, opening it from code |

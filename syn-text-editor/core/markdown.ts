@@ -11,7 +11,7 @@
  */
 import { Marked, type Token, type Tokens } from "marked";
 import { codeLanguage } from "./code";
-import { isAtom, normaliseSpans, sameMarks, schemaOf, toDoc, type Block, type Cell, type Format, type Marks, type RichDoc, type Span } from "./model";
+import { docToPlain, isAtom, normaliseSpans, sameMarks, schemaOf, toDoc, type Block, type Cell, type Format, type Marks, type RichDoc, type Span } from "./model";
 
 /** Everything Markdown can say — an editor set to these writes a document `toMarkdown` loses nothing of. */
 export const MARKDOWN_FORMATS: Format[] = [
@@ -303,6 +303,8 @@ function writeBlock(b: Block, breaks: boolean): string {
     }
     case "video": case "file": return `[${escapeText(b.name || b.caption || b.src!, true)}](${dest(b.src!)})`;
     case "table": return writeTable(b);
+    // Markdown has no cards (MARKDOWN_FORMATS leaves them out, so none is made): a stray one is its text.
+    case "card": return (docToPlain({ version: 1, blocks: [b] }) ?? "").split("\n").map((l) => escapeText(l, true)).join("\n\n");
     case "code": {
       const text = b.spans.map((s) => s.text).join("");
       const longest = Math.max(2, ...(text.match(/^\s*`{3,}/gm) ?? []).map((r) => r.trim().length));

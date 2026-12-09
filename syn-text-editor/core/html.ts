@@ -16,6 +16,7 @@ import {
 } from "./model";
 import { blockClass, blockData, cssText, formatBytes, listMarkers, mediaLayout, spanClass, spanStyle, type ListNumbering } from "./styles";
 import { blockLanguage, cleanLang, codeLines, type CodeOptions } from "./code";
+import { cardHtml, type CardKind } from "./cards";
 
 // ── out ──────────────────────────────────────────────────────────────────────
 
@@ -28,6 +29,8 @@ export interface HtmlOptions {
   code?: CodeOptions;
   /** Digits and ending of ordered lists' `data-marker` (the `<li value>` stays a plain number). */
   numbering?: ListNumbering;
+  /** Card kinds of your own, beside the built-in ones. */
+  cards?: readonly CardKind[];
 }
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -90,7 +93,7 @@ function mediaStyle(b: Block, inline: boolean, extra: Record<string, string> = {
   return cssText({ ...st, ...(mediaLayout(b).media ?? {}), ...extra });
 }
 
-function atomHtml(b: Block, inline: boolean): string {
+function atomHtml(b: Block, inline: boolean, cards?: readonly CardKind[]): string {
   const lay = mediaLayout(b);
   const align = b.align ?? "center";
   let fig: string;
@@ -104,6 +107,7 @@ function atomHtml(b: Block, inline: boolean): string {
   }
   const cap = b.caption ? `<figcaption${inline ? ' style="font-size:0.85em;opacity:.7;margin-top:.4em"' : ' class="se-caption"'}>${esc(b.caption)}</figcaption>` : "";
   switch (b.type) {
+    case "card": return cardHtml(b, inline, cards);
     case "hr": return inline ? '<hr style="border:none;border-top:1px solid #d0d4dc;margin:1em 0">' : `<hr class="${blockClass(b)}">`;
     case "image": {
       const st = inline ? mediaStyle(b, true, { ...(b.h ? {} : { height: "auto" }), borderRadius: "6px" }) : mediaStyle(b, false);
@@ -159,7 +163,7 @@ export function blocksToHtml(blocks: Block[], opts: HtmlOptions = {}): string {
       html += `<${tag}${inline ? ` style="margin:0.25em 0;padding-left:1.5em${b.list === "check" ? ";list-style:none" : ""}"` : ` class="se-list"`}${b.list === "check" ? ' data-type="check"' : ""}>`;
       open = tag;
     }
-    if (isAtom(b)) { html += atomHtml(b, inline); return; }
+    if (isAtom(b)) { html += atomHtml(b, inline, opts.cards); return; }
     if (b.type === "code" && !inline && !tag) { html += codeHtml(b, opts.code); return; }
     const inner = spansHtml(b.spans, inline) || "<br>";
     if (tag) {
@@ -342,6 +346,14 @@ export function parseNodes(root: Node, base: Partial<Ctx> = {}): Block[] {
       return;
     }
     if (tag === "HR") { atom({ type: "hr", spans: [] }); return; }
+    // A card this editor wrote: the kind and its values ride on the element, so it reads back whole.
+    const cardId = el.getAttribute("data-card");
+    if (cardId) {
+      let data: Record<string, string> = {};
+      try { const raw = JSON.parse(el.getAttribute("data-cdata") ?? "{}"); if (raw && typeof raw === "object") data = raw; } catch { /* an unreadable card is dropped by cleanBlock */ }
+      atom({ type: "card", card: cardId, data, spans: [] });
+      return;
+    }
     // A file this editor wrote: a block with a download link (class mode: `.se-file`; inline mode: `📎 name`).
     const fileLink = tag === "DIV" && el.classList.contains("se-file") ? el.querySelector("a")
       : tag === "P" && el.firstElementChild?.tagName === "A" && el.firstElementChild.hasAttribute("download") && (el.textContent ?? "").startsWith("📎")

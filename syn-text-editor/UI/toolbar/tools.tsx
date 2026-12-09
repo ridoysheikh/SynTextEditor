@@ -5,7 +5,7 @@
 
 import { createElement, useContext, useState, type CSSProperties, type ReactNode } from "react";
 import {
-  AlignCenter, AlignJustify, AlignLeft, AlignRight, Baseline, Bold, Check, ChevronDown, Code, Code2, Eraser, Expand, Eye, File,
+  AlignCenter, AlignJustify, AlignLeft, AlignRight, AppWindow, Baseline, Bold, Check, ChevronDown, Code, Code2, Eraser, Expand, Eye, File,
   Film, Highlighter, Image as ImageIcon, IndentDecrease, IndentIncrease, Italic, Link2, List, ListChecks, ListOrdered, Minus,
   Paintbrush, Pipette, Plus, Quote, Redo2, Search, Shrink, Strikethrough, Subscript, Superscript, Table, Underline, Undo2, Images,
 } from "lucide-react";
@@ -17,6 +17,7 @@ import { useEditorValue } from "../../hooks";
 import type { SynTextEditor, UIState } from "../../SynTextEditor";
 import { ComponentsContext, keep, MenuItem, MenuLabel, MenuSeparator, overridable, PopoverButton, ToolButton } from "../primitives";
 import type { ColorMenuProps, ToolProps } from "../slots";
+import { CardIcon } from "../cards";
 
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 /** A shortcut as this platform writes it. */
@@ -317,6 +318,19 @@ export function TableTool({ editor }: ToolProps) {
     </PopoverButton>
   );
 }
+/** The Cards button: a menu of the card kinds this editor has. */
+export function CardsTool({ editor }: ToolProps) {
+  const { off } = useToolState(editor);
+  const kinds = editor.cardKinds();
+  if (!kinds.length) return null;
+  return (
+    <PopoverButton label="Insert card" disabled={off} icon={<><AppWindow /><ChevronDown className="se-caret" /></>}>
+      {(close) => kinds.map((k) => (
+        <MenuItem key={k.id} icon={<CardIcon kind={k} />} onSelect={() => { close(); editor.openCard(k.id); }}>{k.label}…</MenuItem>
+      ))}
+    </PopoverButton>
+  );
+}
 export function RuleTool({ editor }: ToolProps) {
   const { off } = useToolState(editor);
   return <ToolButton label="Horizontal line" disabled={off} onClick={() => editor.insertRule()}><Minus /></ToolButton>;
@@ -381,7 +395,7 @@ export function Tool({ editor, id }: ToolProps & { id: string }): ReactNode {
 
 const BUILT_IN = new Set(["undo", "redo", "block", "font", "size", "bold", "italic", "underline", "strike", "code", "sub", "sup",
   "color", "highlight", "align", "bullet", "ordered", "check", "indent", "outdent", "quote", "codeblock", "link", "image",
-  "video", "file", "media", "table", "hr", "painter", "clear", "find", "preview", "fullscreen", "status"]);
+  "video", "file", "media", "table", "card", "hr", "painter", "clear", "find", "preview", "fullscreen", "status"]);
 const builtIns = new Map<string, (p: ToolProps) => ReactNode>();
 /** The library's tool `id` as a component — the `Default` a replacement tool gets. */
 function builtIn(id: string) {
@@ -409,6 +423,7 @@ function BuiltInTool({ editor, id }: ToolProps & { id: string }): ReactNode {
     case "link": return <LinkTool editor={editor} />;
     case "image": case "video": case "file": case "media": return <MediaTool editor={editor} kind={id} />;
     case "table": return <TableTool editor={editor} />;
+    case "card": return <CardsTool editor={editor} />;
     case "hr": return <RuleTool editor={editor} />;
     case "painter": return <PainterTool editor={editor} />;
     case "clear": return <ClearTool editor={editor} />;

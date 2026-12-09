@@ -94,6 +94,8 @@ Lower-level operations live on `editor.engine` (null until mounted): `stepSize(d
 | `openGallery(kind?, replaceIndex?)` | the media library; `kind` filters; `replaceIndex` swaps the file of that media block |
 | `openLink()` | link dialog for the selection |
 | `openMediaDetails(index)` | alt text, caption, width |
+| `openCard(kind \| index)` | a card's dialog — a new card of that kind, or the card at that block |
+| `insertCard(kind, data?)` · `updateCard(index, data)` · `cardKinds()` | make, change and list [cards](cards.md) |
 | `openPreview()` | rendered / HTML / JSON preview |
 | `closeModal()` | |
 | `toggleFind(open?)` | find & replace bar |

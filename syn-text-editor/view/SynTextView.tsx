@@ -8,6 +8,7 @@ import { VideoPlayer, type VideoPlayerProps } from "./VideoPlayer";
 import { blockText, isAtom, toDoc, type Block, type Cell, type RichDoc, type Span } from "../core/model";
 import { blockLanguage, codeLines, type CodeOptions } from "../core/code";
 import { CodeCopy } from "./CodeCopy";
+import { cardKind, cleanCardData, type CardKind } from "../core/cards";
 import { blockClass, blockData, fontFaceCSS, fontStylesheets, formatBytes, listMarkers, mediaLayout, resolveFonts, spanClass, spanStyle, usedFonts, type FontsConfig, type ListNumbering } from "../core/styles";
 
 export interface SynTextViewProps {
@@ -34,12 +35,14 @@ export interface SynTextViewProps {
   numbering?: ListNumbering;
   /** Code blocks: `highlight: false` leaves them uncoloured, `copy: false` drops the Copy button. */
   code?: CodeOptions & { copy?: boolean };
+  /** Card kinds of your own, beside the built-in ones — the same list the editor has. */
+  cards?: readonly CardKind[];
 }
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 const dataProps = (b: Block) => Object.fromEntries(Object.entries(blockData(b)).map(([k, v]) => [`data-${k}`, v]));
 
-export function SynTextView({ value, className, style, theme = "inherit", density, fallback = null, linkTarget = "_blank", fonts, components, code, numbering }: SynTextViewProps) {
+export function SynTextView({ value, className, style, theme = "inherit", density, fallback = null, linkTarget = "_blank", fonts, components, code, numbering, cards }: SynTextViewProps) {
   const doc = toDoc(value);
   if (!doc || !doc.blocks.some((b) => isAtom(b) || b.spans.some((s) => s.text.trim()))) return <>{fallback}</>;
   const markers = listMarkers(doc.blocks, numbering);
@@ -49,18 +52,23 @@ export function SynTextView({ value, className, style, theme = "inherit", densit
     <div className={cx("se-content", theme === "dark" && "se-dark", theme === "light" && "se-light", density === "comfortable" && "se-comfortable", className)} style={style}>
       {fontStylesheets(used).map((href) => <link key={href} rel="stylesheet" href={href} />)}
       {faces && <style>{faces}</style>}
-      {doc.blocks.map((b, i) => <BlockView key={i} block={b} marker={markers[i]} target={linkTarget} player={components?.VideoPlayer} code={code} copy={code?.copy !== false} />)}
+      {doc.blocks.map((b, i) => <BlockView key={i} block={b} marker={markers[i]} target={linkTarget} player={components?.VideoPlayer} code={code} copy={code?.copy !== false} cards={cards} />)}
     </div>
   );
 }
 
 type PlayerSlot = NonNullable<SynTextViewProps["components"]>["VideoPlayer"];
 
-function BlockView({ block: b, marker, target, player: Player, code, copy }: { block: Block; marker: string | null; target: string; player?: PlayerSlot; code?: CodeOptions; copy: boolean }) {
+function BlockView({ block: b, marker, target, player: Player, code, copy, cards }: { block: Block; marker: string | null; target: string; player?: PlayerSlot; code?: CodeOptions; copy: boolean; cards?: readonly CardKind[] }) {
   const cls = blockClass(b);
   const data = dataProps(b);
   switch (b.type) {
     case "hr": return <div className={cls}><hr /></div>;
+    case "card": {
+      // The kind writes escaped markup (the same string the HTML export uses), so it is safe to set as HTML.
+      const kind = cardKind(b.card, cards);
+      return kind ? <div className={cls} dangerouslySetInnerHTML={{ __html: kind.html(cleanCardData(kind, b.data), { inline: false }) }} /> : null;
+    }
     case "image":
     case "video": {
       const lay = mediaLayout(b);

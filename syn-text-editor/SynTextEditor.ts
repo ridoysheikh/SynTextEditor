@@ -6,6 +6,7 @@
 import type { CSSProperties, ReactElement, ReactNode } from "react";
 import { createElement } from "react";
 import { toHTML, type HtmlOptions } from "./core/html";
+import { cardKind, cardProblem, cardRegistry, cleanCardData, newCardData, type CardData, type CardKind } from "./core/cards";
 import {
   blockText, docLength, docToPlain, docWords, emptyDoc, isEmptyDoc, safePoster, schemaOf, toDoc,
   type Align, type Block, type Format, type ListKind, type RichDoc, type Schema, type TextType, type Toggle,
@@ -36,7 +37,7 @@ export type ThemeVars = Partial<Record<
 // ── the right-click menu ────────────────────────────────────────────────────
 
 /** What was right-clicked. */
-export type ContextTarget = "text" | "link" | "image" | "video" | "file" | "rule" | "table" | "cell";
+export type ContextTarget = "text" | "link" | "image" | "video" | "file" | "rule" | "table" | "cell" | "card";
 export interface ContextMenuContext {
   editor: SynTextEditor;
   target: ContextTarget;
@@ -111,6 +112,12 @@ export interface SynTextEditorConfig {
   preset?: PresetName;
   /** What the document may hold — overrides the preset's. Paste and shortcuts keep to it too. */
   formats?: Format[];
+  /**
+   * Card kinds of your own, beside the built-in ones (callout, button, feature, testimonial, signature, banner). A
+   * kind with a built-in's id replaces it. Pass the same list to `<SynTextView cards>` and `toHTML(doc, { cards })`.
+   * Needs the `card` format. See `docs/cards.md`.
+   */
+  cards?: CardKind[];
   /** The toolbar's groups of tools — overrides the preset's. `false` hides it. */
   toolbar?: ToolbarLayout | false;
   /** Word / character count and upload progress under the editor. */
@@ -206,7 +213,7 @@ export interface CaretContext {
 }
 
 /** Which dialog is open — see `SynTextEditorConfig.dialogs`. */
-export type DialogKind = "gallery" | "link" | "media" | "preview";
+export type DialogKind = "gallery" | "link" | "media" | "card" | "preview";
 /** How a dialog is shown: centred over the page, or as a panel sliding in from the right edge. */
 export type DialogVariant = "dialog" | "sheet";
 
@@ -215,10 +222,15 @@ export type EventName = "change" | "state" | "ui" | "focus" | "blur" | "ready" |
 type Listener = (...args: any[]) => void;
 
 export type Modal =
-  | { kind: "gallery"; filter?: AssetKind; replace?: number; /** picking a thumbnail for the video at this index */ thumbnailFor?: number }
+  | { kind: "gallery"; filter?: AssetKind; replace?: number; /** picking a thumbnail for the video at this index */ thumbnailFor?: number;
+      /** picking the picture of a card's field; the card's dialog comes back with what was typed (`draft`) */ cardPick?: CardPick }
   | { kind: "link" }
   | { kind: "media"; index: number }
+  /** A card's dialog: a new card of `card`'s kind, or the one at `index` (`card` is then its kind). */
+  | { kind: "card"; card: string; index?: number; draft?: CardData }
   | { kind: "preview" };
+/** Where a library pick for a card's picture field goes back to. */
+export interface CardPick { card: string; index?: number; field: string; draft: CardData }
 export interface Upload { id: string; name: string; progress: number; error?: string }
 export interface OpenContextMenu { ctx: ContextMenuContext; items: ContextMenuItem[] }
 export interface UIState {
@@ -247,7 +259,7 @@ export interface PageOptions {
  * `editor.setOptions()` takes them directly. `value`, `readOnly` and the callbacks are live too (see the hook).
  */
 export const LIVE_OPTIONS = [
-  "preset", "formats", "toolbar", "statusbar", "stickyToolbar", "toolbarWrap", "placeholder", "maxLength", "minHeight",
+  "preset", "formats", "cards", "toolbar", "statusbar", "stickyToolbar", "toolbarWrap", "placeholder", "maxLength", "minHeight",
   "maxHeight", "variant", "spellCheck", "ariaLabel", "theme", "density", "vars", "classNames", "styles", "colors",
   "highlights", "fonts", "sizes", "numbering", "page", "storage", "upload", "contextMenu", "components", "dialogs", "embedUrls", "code", "portal",
 ] as const satisfies readonly (keyof SynTextEditorConfig)[];
@@ -304,8 +316,8 @@ export class SynTextEditor {
   private derive(all: boolean, changed: ReadonlySet<string> = new Set()) {
     const c = this.config;
     const preset = PRESETS[c.preset ?? "full"];
-    if (all || changed.has("preset") || changed.has("formats")) {
-      this.schema = schemaOf(c.formats ?? preset.formats);
+    if (all || changed.has("preset") || changed.has("formats") || changed.has("cards")) {
+      this.schema = schemaOf(c.formats ?? preset.formats, c.cards);
       this.engine?.setSchema(this.schema);
     }
     if (all || changed.has("preset") || changed.has("toolbar")) this.toolbar = c.toolbar === false ? false : c.toolbar ?? preset.toolbar;
@@ -382,6 +394,7 @@ export class SynTextEditor {
         this.emit("change", out);
       },
       onFiles: (files, near) => { void this.uploadFiles(files, near); },
+      onCardOpen: (index) => this.openCard(index),
       onFocusChange: (f) => {
         if (f) { this.config.onFocus?.(this); this.emit("focus"); } else { this.config.onBlur?.(this); this.emit("blur"); }
       },
@@ -415,7 +428,7 @@ export class SynTextEditor {
   /** The document as it stands, empty or not. */
   getDoc(): RichDoc { return this.engine?.doc ?? this.doc; }
   getJSON(): string { return JSON.stringify(this.getDoc()); }
-  getHTML(opts?: HtmlOptions): string { return toHTML(this.getDoc(), { code: this.config.code, ...opts }); }
+  getHTML(opts?: HtmlOptions): string { return toHTML(this.getDoc(), { code: this.config.code, cards: this.config.cards, ...opts }); }
   getText(): string { return docToPlain(this.getDoc()); }
   getLength(): number { return docLength(this.getDoc()); }
   getWords(): number { return docWords(this.getDoc()); }
@@ -549,6 +562,40 @@ export class SynTextEditor {
   /** The media library. `replace`: the block index of a media block to swap the file of. */
   openGallery(filter?: AssetKind, replace?: number) { this.setUI({ modal: { kind: "gallery", filter, replace } }); }
   openLink() { this.setUI({ modal: { kind: "link" } }); }
+  /** Open a card's dialog: `openCard("callout")` makes a new card; `openCard(index)` edits the one at that block. */
+  openCard(target: string | number) {
+    if (typeof target === "number") {
+      const b = this.getDoc().blocks[target];
+      if (b?.type === "card" && b.card && !this.isReadOnly()) this.setUI({ modal: { kind: "card", card: b.card, index: target } });
+    } else if (this.schema.has("card") && cardKind(target, this.schema.cards)) this.setUI({ modal: { kind: "card", card: target } });
+  }
+  /** The card dialog asks for its picture field's library: pick one, and the dialog reopens with it filled in. */
+  openCardImage(pick: CardPick) { this.setUI({ modal: { kind: "gallery", filter: "image", cardPick: pick } }); }
+  /** Back to a card's dialog (after the library), keeping what was typed. */
+  returnToCard(pick: CardPick, value?: string) {
+    this.setUI({ modal: { kind: "card", card: pick.card, index: pick.index, draft: value ? { ...pick.draft, [pick.field]: value } : pick.draft } });
+  }
+  /** The card kinds this editor offers: the built-in ones and yours. */
+  cardKinds(): CardKind[] { return this.schema.has("card") ? [...cardRegistry(this.schema.cards).values()] : []; }
+  /** Put a card at the caret. Its values are checked against the kind; false when the kind or the values are refused. */
+  insertCard(kind: string, data: CardData = {}): boolean {
+    const k = cardKind(kind, this.schema.cards);
+    if (!k || !this.schema.has("card")) return false;
+    const clean = cleanCardData(k, { ...newCardData(k), ...data });
+    if (cardProblem(k, clean)) return false;
+    this.engine?.insertAtom({ type: "card", card: k.id, data: clean, spans: [] });
+    return true;
+  }
+  /** Change the values of the card at block `index` (the rest keep theirs). */
+  updateCard(index: number, data: CardData): boolean {
+    const b = this.getDoc().blocks[index];
+    const k = b?.type === "card" ? cardKind(b.card, this.schema.cards) : undefined;
+    if (!b || !k) return false;
+    const clean = cleanCardData(k, { ...b.data, ...data });
+    if (cardProblem(k, clean)) return false;
+    this.engine?.updateAtom({ data: clean }, index);
+    return true;
+  }
   openMediaDetails(index: number) { this.setUI({ modal: { kind: "media", index } }); }
   /** The media library, to choose an image as the thumbnail of the video at `index`. */
   openThumbnailLibrary(index: number) { this.setUI({ modal: { kind: "gallery", filter: "image", thumbnailFor: index } }); }
@@ -580,7 +627,7 @@ export class SynTextEditor {
     const block = index !== null ? doc.blocks[index] ?? null : null;
     const linkEl = target?.closest?.("a[href]") as HTMLAnchorElement | null;
     const target_: ContextTarget = st.cell ? "cell"
-      : block?.type === "hr" ? "rule" : block?.type === "image" || block?.type === "video" || block?.type === "file" || block?.type === "table" ? block.type
+      : block?.type === "hr" ? "rule" : block?.type === "image" || block?.type === "video" || block?.type === "file" || block?.type === "table" || block?.type === "card" ? block.type
       : linkEl || st.link ? "link" : "text";
     const sel = e.getSelection();
     const ctx: ContextMenuContext = {

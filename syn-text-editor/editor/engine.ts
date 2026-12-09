@@ -58,6 +58,8 @@ export interface EngineOptions {
   code?: CodeOptions;
   /** How ordered lists are numbered. */
   numbering?: () => ListNumbering | undefined;
+  /** A card was double-clicked (open its dialog). */
+  onCardOpen?: (index: number) => void;
   /** The CSS zoom the surface is drawn at (a zoomed page): screen distances are this many times the document's. */
   zoom?: () => number;
 }
@@ -121,6 +123,7 @@ export class RichEngine {
     on("mousedown", (e) => this.onMouseDown(e));
     on("mouseup", () => this.onMouseUp());
     on("click", (e) => this.onClick(e));
+    on("dblclick", (e) => this.onDoubleClick(e));
     on("focusin", () => this.setFocused(true));
     on("focusout", (e) => { if (!root.contains(e.relatedTarget as Node | null)) { this.onSelectionChange(); this.setFocused(false); } });
     const sel = () => this.onSelectionChange();
@@ -257,7 +260,7 @@ export class RichEngine {
         const old = was?.type === "table" ? this.cache.get(was) : undefined;
         if (old && !used.has(old)) { patchTable(old, b); el = old; this.cache.set(b, el); }
       }
-      if (!el) { el = buildBlock(b, this.opts.code); this.cache.set(b, el); }
+      if (!el) { el = buildBlock(b, this.opts.code, this.opts.schema.cards); this.cache.set(b, el); }
       used.add(el);
       frame(el, b, markers[i]);
       return el;
@@ -1353,6 +1356,13 @@ export class RichEngine {
       const { sel } = this.view();
       if (!isCollapsed(sel)) this.applyFormat();
     }, 0);
+  }
+  private onDoubleClick(e: MouseEvent) {
+    if (this.readOnly) return;
+    const blockEl = Array.from(this.root.children).find((k) => k.contains(e.target as Node)) as HTMLElement | undefined;
+    if (!blockEl) return;
+    const b = Array.prototype.indexOf.call(this.root.children, blockEl);
+    if (this.doc.blocks[b]?.type === "card") { e.preventDefault(); this.opts.onCardOpen?.(b); }
   }
   private onClick(e: MouseEvent) {
     const a = (e.target as HTMLElement).closest?.("a[href]") as HTMLAnchorElement | null;
