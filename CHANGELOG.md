@@ -8,6 +8,12 @@ Install any version from its [GitHub release](https://github.com/ridoysheikh/Syn
 
 ## [Unreleased]
 
+### Fixed
+
+- **The whole writing area is the editor.** The writing surface was only as tall as its text, so in an editor taller
+  than its content (`minHeight`, or a fixed-height host) only the first row took a click or a typed letter, and the
+  empty space below did nothing. The surface now fills the area: a click anywhere puts the caret there.
+
 ## [1.3.0] - 2026-12-09
 
 ### Added

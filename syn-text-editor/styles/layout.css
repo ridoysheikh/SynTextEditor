@@ -171,11 +171,12 @@
 /* ── Writing surface ── */
 /* Out of the way unless the document is drawn as a sheet (`page`). */
 .se-page { display: contents; }
-.se-scroll { position: relative; flex: 1; min-height: 0; overflow: auto; }
+/* A column, so the writing surface can take the whole area: a click anywhere in it puts the caret there. */
+.se-scroll { position: relative; flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; }
 .se-root[data-variant="document"] .se-scroll { padding: var(--se-desk-pad); }
 .se-surface {
   position: relative;
-  min-height: inherit;
+  flex: 1 0 auto;
   padding: var(--se-pad-y) var(--se-pad-x);
   outline: none;
   overflow-wrap: break-word;
