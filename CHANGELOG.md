@@ -8,6 +8,8 @@ Install any version from its [GitHub release](https://github.com/ridoysheikh/Syn
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-17
+
 ### Fixed
 
 - **The whole writing area is the editor.** The writing surface was only as tall as its text, so in an editor taller
@@ -291,7 +293,8 @@ The first release.
 - **Docs** — getting started, configuration, theming, customization, components, right-click menu, storage, API
   reference and the document model, in `docs/`.
 
-[Unreleased]: https://github.com/ridoysheikh/SynTextEditor/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/ridoysheikh/SynTextEditor/compare/v1.3.1...HEAD
+[1.3.1]: https://github.com/ridoysheikh/SynTextEditor/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/ridoysheikh/SynTextEditor/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/ridoysheikh/SynTextEditor/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/ridoysheikh/SynTextEditor/compare/v1.0.0...v1.1.0
