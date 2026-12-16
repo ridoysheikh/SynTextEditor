@@ -8,6 +8,8 @@ Install any version from its [GitHub release](https://github.com/ridoysheikh/Syn
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-17
+
 ### Fixed
 
 - **The caret stays in view.** Setting the selection from code never scrolls, so in an editor that scrolls (`maxHeight`)
@@ -299,7 +301,8 @@ The first release.
 - **Docs** — getting started, configuration, theming, customization, components, right-click menu, storage, API
   reference and the document model, in `docs/`.
 
-[Unreleased]: https://github.com/ridoysheikh/SynTextEditor/compare/v1.3.1...HEAD
+[Unreleased]: https://github.com/ridoysheikh/SynTextEditor/compare/v1.3.2...HEAD
+[1.3.2]: https://github.com/ridoysheikh/SynTextEditor/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/ridoysheikh/SynTextEditor/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/ridoysheikh/SynTextEditor/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/ridoysheikh/SynTextEditor/compare/v1.1.0...v1.2.0
