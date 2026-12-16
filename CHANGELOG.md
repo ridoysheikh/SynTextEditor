@@ -8,6 +8,12 @@ Install any version from its [GitHub release](https://github.com/ridoysheikh/Syn
 
 ## [Unreleased]
 
+### Fixed
+
+- **The caret stays in view.** Setting the selection from code never scrolls, so in an editor that scrolls (`maxHeight`)
+  the caret could end up past the edge after typing at the bottom, a long paste, Enter or undo, and the box did not
+  follow it. It now scrolls just far enough to show the caret.
+
 ## [1.3.1] - 2026-12-17
 
 ### Fixed

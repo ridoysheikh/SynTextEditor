@@ -14,6 +14,7 @@ import {
   isEmptyDoc, marksOf, normaliseMedia, normaliseSpans, plainToBlocks, safeLink, MEDIA_MIN,
   type Align, type Block, type ListKind, type Marks, type RichDoc, type Schema, type Span, type TextType, type Toggle,
 } from "../core/model";
+import { scrollDelta, scrollerOf } from "./caret";
 import * as ops from "../core/ops";
 import { caret, cmp, isCollapsed, ordered, type Active, type Pos, type Sel } from "../core/ops";
 import { listMarkers, type ListNumbering } from "../core/styles";
@@ -417,8 +418,30 @@ export class RichEngine {
     // A caret left on an atom selects it.
     if (!this.cell && isCollapsed(this.sel) && isAtom(doc.blocks[this.sel.anchor.b])) this.sel = this.atomSel(this.sel.anchor.b);
     this.render();
+    this.keepCaretInView();
     this.notify();
     if (changed) this.opts.onChange(doc);
+  }
+
+  /** Setting the selection from code does not scroll: bring a caret that moved past the edge back in. */
+  private keepCaretInView() {
+    if (!this.hasFocus() || this.cell || this.readOnly) return;
+    const at = domFromPos(this.root, this.sel.focus);
+    if (!at) return;
+    const host = at[0].nodeType === Node.ELEMENT_NODE ? at[0] as HTMLElement : at[0].parentElement;
+    if (!host) return;
+    let rect: DOMRect | undefined;
+    try {
+      const r = document.createRange();
+      r.setStart(at[0], at[1]);
+      r.collapse(true);
+      rect = r.getClientRects()[0];
+    } catch { /* the point went away mid-draw */ }
+    if (!rect || !rect.height) rect = host.getBoundingClientRect();
+    const scroller = scrollerOf(this.root, this.root.closest<HTMLElement>(".se-root") ?? document.body);
+    if (!scroller) { host.scrollIntoView({ block: "nearest" }); return; }
+    const by = scrollDelta(rect, scroller.getBoundingClientRect());
+    if (by) scroller.scrollTop += by;
   }
 
   undo() { this.travel(this.undoStack, this.redoStack); }
@@ -434,6 +457,7 @@ export class RichEngine {
     this.stored = null;
     this.render();
     this.focus();
+    this.keepCaretInView();
     this.notify();
     this.opts.onChange(this.doc);
   }
