@@ -4,7 +4,7 @@
  */
 import {
   BLOCK_SIZE, blockLength, blockText, clampSize, emptyBlock, isAtom, MAX_INDENT, marksOf, normaliseSpans, spansLength,
-  type Align, type Block, type ListKind, type MarkKey, type Marks, type RichDoc, type Span, type TextType, type Toggle,
+  type Align, type Block, type BlockType, type ListKind, type MarkKey, type Marks, type RichDoc, type Span, type TextType, type Toggle,
 } from "./model";
 import { codeLanguage } from "./code";
 
@@ -431,6 +431,33 @@ export function findAll(d: RichDoc, query: string, caseSensitive = false): [Pos,
   });
   return out;
 }
+/** One row of the document as the person sees it: where it is, what it is, what it says. */
+export interface OutlineRow {
+  /** The block's index: what `setSelection`, `replaceRange` and `getSelection` call `b`. */
+  b: number;
+  type: BlockType;
+  /** The block's plain text, list marker left out. An image, video, file, table or card gives its caption, name or alt. */
+  text: string;
+  /** Characters in `text`: the largest offset the caret can have in this block. 0 for a picture or rule. */
+  length: number;
+  list?: ListKind;
+  /** List nesting, when the row is a list item. */
+  indent?: number;
+  checked?: boolean;
+  /** Not text: the caret cannot go inside it. */
+  atom?: true;
+}
+
+/** Every block with its index, so a row can be named ("after row 3") and found again. */
+export function outline(d: RichDoc): OutlineRow[] {
+  return d.blocks.map((blk, b) => isAtom(blk)
+    ? { b, type: blk.type, text: blk.caption || blk.alt || blk.name || blk.title || "", length: 0, atom: true as const }
+    : {
+      b, type: blk.type, text: blockText(blk), length: blockLength(blk),
+      ...(blk.list ? { list: blk.list, indent: blk.indent ?? 0, ...(blk.checked ? { checked: true } : {}) } : {}),
+    });
+}
+
 /** Replace every match, last first so earlier offsets hold; each keeps the formats of its first character. */
 export function replaceAll(d: RichDoc, query: string, replacement: string, caseSensitive = false): { doc: RichDoc; count: number } {
   const hits = findAll(d, query, caseSensitive);

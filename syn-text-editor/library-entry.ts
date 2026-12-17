@@ -9,7 +9,7 @@ import "./styles/globals.lib.css";
 export { SynTextEditor, createSynTextEditor, blockFromAsset, LIVE_OPTIONS } from "./SynTextEditor";
 export type {
   SynTextEditorConfig, CodeConfig, UploadConfig, ThemeMode, ThemeVars, Slot, EventName, Modal as EditorModal, Upload, UIState, LiveOptions,
-  CardPick, ContextMenuConfig, ContextMenuContext, ContextMenuItem, ContextTarget, OpenContextMenu, CaretContext, DialogKind, DialogVariant, PageOptions, RenderProps,
+  CardPick, ContextMenuConfig, ContextMenuContext, ContextMenuItem, ContextTarget, OpenContextMenu, CaretContext, FoundRange, OutlineRow, DialogKind, DialogVariant, PageOptions, RenderProps,
 } from "./SynTextEditor";
 
 // ── Right-click menu ──────────────────────────────────────────────────────────

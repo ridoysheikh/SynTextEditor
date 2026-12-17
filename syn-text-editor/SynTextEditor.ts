@@ -11,7 +11,7 @@ import {
   blockText, docLength, docToPlain, docWords, emptyDoc, isEmptyDoc, safePoster, schemaOf, toDoc,
   type Align, type Block, type Format, type ListKind, type RichDoc, type Schema, type TextType, type Toggle,
 } from "./core/model";
-import type { Sel } from "./core/ops";
+import { findAll, outline, type OutlineRow, type Sel } from "./core/ops";
 import type { CellRef } from "./core/table";
 import { createRestStorage, kindOf, type Asset, type AssetKind, type RestStorageOptions, type StorageAdapter } from "./core/storage";
 import type { ComponentsConfig } from "./UI/slots";
@@ -211,6 +211,15 @@ export interface CaretContext {
   /** The editor's scrolling box (`.se-scroll`; positioned). Null when it can't be found. */
   container: HTMLElement | null;
 }
+
+/** A phrase found in the text — see `SynTextEditor.find()`. Offsets are those of `getCaretContext()` and `replaceRange()`. */
+export interface FoundRange {
+  /** The block it is in. */
+  b: number;
+  from: number;
+  to: number;
+}
+export type { OutlineRow };
 
 /** Which dialog is open — see `SynTextEditorConfig.dialogs`. */
 export type DialogKind = "gallery" | "link" | "media" | "card" | "preview";
@@ -435,6 +444,23 @@ export class SynTextEditor {
   isEmpty(): boolean { return isEmptyDoc(this.getDoc()); }
   getState(): EditorState | null { return this.engine?.getState() ?? null; }
   getSelection(): Sel | null { return this.engine?.getSelection() ?? null; }
+  /**
+   * The document as numbered rows — block index, type, text, length, list kind — to say where something goes
+   * ("after row 3", "at the end of row 5") and to read back what is there. Atoms (pictures, tables, cards) are rows too,
+   * with `atom: true`.
+   */
+  getOutline(): OutlineRow[] { return outline(this.getDoc()); }
+  /** Where a phrase is, in reading order (case-insensitive unless asked). Text blocks only; a phrase never spans two. */
+  find(phrase: string, caseSensitive = false): FoundRange[] {
+    return findAll(this.getDoc(), phrase, caseSensitive).map(([a, z]) => ({ b: a.b, from: a.o, to: z.o }));
+  }
+  /**
+   * Put the caret at offset `from` of block `b`, or select `[from, to)` there, and focus the writing area. Typing,
+   * `insertText` and Enter then act at that place; nothing is rewritten. Offsets past the end land on the end.
+   */
+  setSelection(b: number, from: number, to: number = from) {
+    this.engine?.select({ anchor: { b, o: from }, focus: { b, o: to } });
+  }
   /**
    * The caret in the text it sits in, with its box — for inline completion (`[%{` pickers, @mentions, slash menus).
    * Null when the editor isn't focused or an image / video / table is selected as a whole. Re-read it on the

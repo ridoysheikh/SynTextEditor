@@ -8,6 +8,14 @@ Install any version from its [GitHub release](https://github.com/ridoysheikh/Syn
 
 ## [Unreleased]
 
+### Added
+
+- **Read the document by rows, and put the caret in one.** `getOutline()` lists every block with its index, type,
+  text, length and list kind. `find(phrase)` gives `{ b, from, to }` for each match. `setSelection(b, from, to?)` puts
+  the caret (or a selection) at that place and focuses the writing area, so typing, Enter and `insertText` act
+  there. A program or an assistant can now say "after row 3" or "after this phrase" and write at that spot instead of
+  clearing the document and writing it again.
+
 ## [1.3.2] - 2026-12-17
 
 ### Fixed

@@ -33,6 +33,8 @@
 | `isEmpty()` | `boolean` |
 | `getState()` | [`EditorState`](#editorstate) `\| null` (null until mounted) |
 | `getSelection()` | `{ anchor, focus }` positions `{ b: blockIndex, o: offset }` |
+| `getOutline()` | `OutlineRow[]` — one row per block: `{ b, type, text, length, list?, indent?, checked?, atom? }`; `b` is the index the other calls take |
+| `find(phrase, caseSensitive?)` | `{ b, from, to }[]` — where the phrase is, in reading order |
 | `getCaretContext()` | `CaretContext \| null` — the caret's block text, offset and box, for [inline completion](#inline-completion-and-marks) |
 | `isReady()` | the editor is on screen |
 | `isReadOnly()` | `boolean` |
@@ -67,6 +69,7 @@ Each acts on the selection, or — with a bare caret — on what's typed next.
 | `setLink(href, text?)` | `undefined` removes; with a bare caret, inserts `text` (or the address) as a link |
 | `clearFormatting()` | |
 | `insertText(text)` | at the caret, replacing the selection |
+| `setSelection(b, from, to = from)` | put the caret (or select `[from, to)`) in block `b` and focus the writing area; typing and Enter then act there |
 | `replaceRange(from, to, text, block?)` | replace characters `[from, to)` of a block (default: the caret's), keep their formatting, caret after |
 | `markPhrases(phrases)` / `clearMarks()` | highlight phrases without touching the document — see [marks](#inline-completion-and-marks) |
 | `insertHTML(html)` | read into the model and the editor's formats, like a paste |
