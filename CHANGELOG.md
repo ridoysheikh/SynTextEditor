@@ -8,6 +8,8 @@ Install any version from its [GitHub release](https://github.com/ridoysheikh/Syn
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-17
+
 ### Added
 
 - **Read the document by rows, and put the caret in one.** `getOutline()` lists every block with its index, type,
@@ -309,7 +311,8 @@ The first release.
 - **Docs** — getting started, configuration, theming, customization, components, right-click menu, storage, API
   reference and the document model, in `docs/`.
 
-[Unreleased]: https://github.com/ridoysheikh/SynTextEditor/compare/v1.3.2...HEAD
+[Unreleased]: https://github.com/ridoysheikh/SynTextEditor/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/ridoysheikh/SynTextEditor/compare/v1.3.2...v1.4.0
 [1.3.2]: https://github.com/ridoysheikh/SynTextEditor/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/ridoysheikh/SynTextEditor/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/ridoysheikh/SynTextEditor/compare/v1.2.0...v1.3.0
