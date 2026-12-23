@@ -9,6 +9,7 @@ import { MEDIA_MAX, MEDIA_MIN, safeLink } from "../core/model";
 import { isCollapsed } from "../core/ops";
 import { useEditorValue } from "../hooks";
 import type { SynTextEditor } from "../SynTextEditor";
+import { copyText } from "../view/copy";
 import { captureFrame } from "../view/player";
 import { SynTextView } from "../view/SynTextView";
 import { VideoPlayer as DefaultVideoPlayer } from "../view/VideoPlayer";
@@ -265,7 +266,7 @@ function PreviewDialogBase({ editor, onClose }: { editor: SynTextEditor; onClose
   const doc = editor.getDoc();
   const source = tab === "html" ? toHTML(doc, { mode }) : JSON.stringify(doc, null, 2);
   const copy = async () => {
-    try { await navigator.clipboard.writeText(source); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* clipboard blocked */ }
+    if (await copyText(source)) { setCopied(true); setTimeout(() => setCopied(false), 1500); }
   };
   const dark = editor.config.theme === "dark" ? "dark" : editor.config.theme === "light" ? "light" : "inherit";
   return (

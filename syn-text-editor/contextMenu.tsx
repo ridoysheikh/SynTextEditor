@@ -12,6 +12,7 @@ import {
 import { BLOCK_LABEL, type TextType } from "./core/model";
 import { CardIcon } from "./UI/cards";
 import { SynTextEditor, type ContextMenuContext, type ContextMenuItem } from "./SynTextEditor";
+import { copyText } from "./view/copy";
 
 /** Every built-in row, by id — for `contextMenu.items: ["cut", "copy", "separator", "bold"]`. */
 export const CONTEXT_ITEM_IDS = [
@@ -56,9 +57,9 @@ function clip(editor: SynTextEditor, cmd: "cut" | "copy") {
   editor.focus();
   if (!document.execCommand(cmd)) editor.fail(new Error(`Use ${k(cmd === "cut" ? "Ctrl+X" : "Ctrl+C")} to ${cmd}`));
 }
-const copyText = (editor: SynTextEditor, text: string) => {
-  navigator.clipboard?.writeText(text).catch(() => editor.fail(new Error("The browser didn't allow writing to the clipboard")));
-};
+async function copyOrFail(editor: SynTextEditor, text: string) {
+  if (!(await copyText(text))) editor.fail(new Error("The browser didn't allow writing to the clipboard"));
+}
 
 /** The rows the editor offers for what was clicked, before the host's `contextMenu.items`. */
 export function defaultContextItems(ctx: ContextMenuContext): ContextMenuItem[] {
@@ -84,7 +85,7 @@ export function defaultContextItems(ctx: ContextMenuContext): ContextMenuItem[] 
     add(SEP);
     if (!readOnly && has("link")) add({ id: "link", label: "Edit link…", icon: <Link2 />, kbd: k("Ctrl+K"), onSelect: () => ed.openLink() });
     add({ id: "openLink", label: "Open link", icon: <ExternalLink />, onSelect: () => window.open(ctx.link!, "_blank", "noopener,noreferrer") },
-      { id: "copyLink", label: "Copy link address", icon: <Copy />, onSelect: () => copyText(ed, ctx.link!) });
+      { id: "copyLink", label: "Copy link address", icon: <Copy />, onSelect: () => { void copyOrFail(ed, ctx.link!); } });
     if (!readOnly) add({ id: "removeLink", label: "Remove link", icon: <Unlink />, onSelect: () => ed.setLink(undefined) });
   }
 
@@ -188,7 +189,7 @@ export function defaultContextItems(ctx: ContextMenuContext): ContextMenuItem[] 
     }
     add(SEP,
       { id: "openFile", label: `Open ${target} in new tab`, icon: <ExternalLink />, onSelect: () => window.open(block.src, "_blank", "noopener,noreferrer") },
-      { id: "copyAddress", label: `Copy ${target} address`, icon: <Copy />, onSelect: () => copyText(ed, block.src ?? "") });
+      { id: "copyAddress", label: `Copy ${target} address`, icon: <Copy />, onSelect: () => { void copyOrFail(ed, block.src ?? ""); } });
   }
 
   // Any whole block: move, delete
