@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { BLOCK_LABEL, type TextType } from "./core/model";
 import { CardIcon } from "./UI/cards";
+import { keys } from "./UI/toolbar/tools";
 import { SynTextEditor, type ContextMenuContext, type ContextMenuItem } from "./SynTextEditor";
 import { copyText } from "./view/copy";
 
@@ -27,8 +28,6 @@ export const CONTEXT_ITEM_IDS = [
 ] as const;
 export type ContextItemId = (typeof CONTEXT_ITEM_IDS)[number];
 
-const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
-const k = (keys: string) => (isMac ? keys.replace(/Ctrl\+/g, "⌘").replace(/Alt\+/g, "⌥").replace(/Shift\+/g, "⇧") : keys);
 const SEP = "separator" as const;
 
 /** Read the clipboard into the editor (the browser may ask for permission, or refuse). */
@@ -49,13 +48,13 @@ export async function pasteFromClipboard(editor: SynTextEditor, plain = false) {
     const text = await navigator.clipboard.readText();
     if (text) editor.insertText(text);
   } catch {
-    editor.fail(new Error(`The browser didn't allow reading the clipboard — paste with ${k("Ctrl+V")}`));
+    editor.fail(new Error(`The browser didn't allow reading the clipboard — paste with ${keys("Ctrl+V")}`));
   }
 }
 /** Cut or copy the selection through the editor's own clipboard handling. */
 function clip(editor: SynTextEditor, cmd: "cut" | "copy") {
   editor.focus();
-  if (!document.execCommand(cmd)) editor.fail(new Error(`Use ${k(cmd === "cut" ? "Ctrl+X" : "Ctrl+C")} to ${cmd}`));
+  if (!document.execCommand(cmd)) editor.fail(new Error(`Use ${keys(cmd === "cut" ? "Ctrl+X" : "Ctrl+C")} to ${cmd}`));
 }
 async function copyOrFail(editor: SynTextEditor, text: string) {
   if (!(await copyText(text))) editor.fail(new Error("The browser didn't allow writing to the clipboard"));
@@ -73,17 +72,17 @@ export function defaultContextItems(ctx: ContextMenuContext): ContextMenuItem[] 
 
   // Clipboard
   const atom = target === "image" || target === "video" || target === "file" || target === "rule" || target === "table" || target === "card";
-  if (!readOnly) add({ id: "cut", label: "Cut", icon: <Scissors />, kbd: k("Ctrl+X"), disabled: !ctx.hasSelection && !atom, onSelect: () => clip(ed, "cut") });
-  add({ id: "copy", label: "Copy", icon: <Copy />, kbd: k("Ctrl+C"), disabled: !ctx.hasSelection && !atom, onSelect: () => clip(ed, "copy") });
+  if (!readOnly) add({ id: "cut", label: "Cut", icon: <Scissors />, kbd: keys("Ctrl+X"), disabled: !ctx.hasSelection && !atom, onSelect: () => clip(ed, "cut") });
+  add({ id: "copy", label: "Copy", icon: <Copy />, kbd: keys("Ctrl+C"), disabled: !ctx.hasSelection && !atom, onSelect: () => clip(ed, "copy") });
   if (!readOnly && !atom) {
-    add({ id: "paste", label: "Paste", icon: <ClipboardPaste />, kbd: k("Ctrl+V"), onSelect: () => void pasteFromClipboard(ed) },
-      { id: "pastePlain", label: "Paste as plain text", icon: <ClipboardType />, kbd: k("Ctrl+Shift+V"), onSelect: () => void pasteFromClipboard(ed, true) });
+    add({ id: "paste", label: "Paste", icon: <ClipboardPaste />, kbd: keys("Ctrl+V"), onSelect: () => void pasteFromClipboard(ed) },
+      { id: "pastePlain", label: "Paste as plain text", icon: <ClipboardType />, kbd: keys("Ctrl+Shift+V"), onSelect: () => void pasteFromClipboard(ed, true) });
   }
 
   // Links (text and cells)
   if (target === "link" || ((target === "text" || target === "cell") && ctx.link)) {
     add(SEP);
-    if (!readOnly && has("link")) add({ id: "link", label: "Edit link…", icon: <Link2 />, kbd: k("Ctrl+K"), onSelect: () => ed.openLink() });
+    if (!readOnly && has("link")) add({ id: "link", label: "Edit link…", icon: <Link2 />, kbd: keys("Ctrl+K"), onSelect: () => ed.openLink() });
     add({ id: "openLink", label: "Open link", icon: <ExternalLink />, onSelect: () => window.open(ctx.link!, "_blank", "noopener,noreferrer") },
       { id: "copyLink", label: "Copy link address", icon: <Copy />, onSelect: () => { void copyOrFail(ed, ctx.link!); } });
     if (!readOnly) add({ id: "removeLink", label: "Remove link", icon: <Unlink />, onSelect: () => ed.setLink(undefined) });
@@ -95,14 +94,14 @@ export function defaultContextItems(ctx: ContextMenuContext): ContextMenuItem[] 
     const MARK = { bold: ["Bold", Bold, "Ctrl+B"], italic: ["Italic", Italic, "Ctrl+I"], underline: ["Underline", Underline, "Ctrl+U"], strike: ["Strikethrough", Strikethrough, "Ctrl+Shift+X"] } as const;
     const fmt: ContextMenuItem[] = quick.map((m) => {
       const [label, I, kb] = MARK[m];
-      return { id: m, label, icon: <I />, kbd: k(kb), checked: !!marks[m], onSelect: () => ed.toggle(m) };
+      return { id: m, label, icon: <I />, kbd: keys(kb), checked: !!marks[m], onSelect: () => ed.toggle(m) };
     });
-    if (has("code")) fmt.push({ id: "code", label: "Inline code", icon: <Code />, kbd: k("Ctrl+E"), checked: !!marks.code, onSelect: () => ed.toggleCode() });
+    if (has("code")) fmt.push({ id: "code", label: "Inline code", icon: <Code />, kbd: keys("Ctrl+E"), checked: !!marks.code, onSelect: () => ed.toggleCode() });
     if (has("script")) fmt.push(
-      { id: "sup", label: "Superscript", icon: <Superscript />, kbd: k("Ctrl+."), checked: marks.script === "sup", onSelect: () => ed.setScript("sup") },
-      { id: "sub", label: "Subscript", icon: <Subscript />, kbd: k("Ctrl+,"), checked: marks.script === "sub", onSelect: () => ed.setScript("sub") },
+      { id: "sup", label: "Superscript", icon: <Superscript />, kbd: keys("Ctrl+."), checked: marks.script === "sup", onSelect: () => ed.setScript("sup") },
+      { id: "sub", label: "Subscript", icon: <Subscript />, kbd: keys("Ctrl+,"), checked: marks.script === "sub", onSelect: () => ed.setScript("sub") },
     );
-    if (fmt.length) add(SEP, { id: "format", label: "Format", icon: <Type />, items: [...fmt, SEP, { id: "clear", label: "Clear formatting", icon: <Eraser />, kbd: k("Ctrl+\\"), onSelect: () => ed.clearFormatting() }] });
+    if (fmt.length) add(SEP, { id: "format", label: "Format", icon: <Type />, items: [...fmt, SEP, { id: "clear", label: "Clear formatting", icon: <Eraser />, kbd: keys("Ctrl+\\"), onSelect: () => ed.clearFormatting() }] });
 
     // Block kind and lists (not in a cell)
     if (target !== "cell") {
@@ -116,8 +115,8 @@ export function defaultContextItems(ctx: ContextMenuContext): ContextMenuItem[] 
       ];
       if (into.length > 1) add({ id: "turnInto", label: "Turn into", icon: <Pilcrow />, items: into });
     }
-    if (!ctx.link && has("link")) add({ id: "link", label: "Add link…", icon: <Link2 />, kbd: k("Ctrl+K"), onSelect: () => ed.openLink() });
-    if (!fmt.length) add({ id: "clear", label: "Clear formatting", icon: <Eraser />, kbd: k("Ctrl+\\"), onSelect: () => ed.clearFormatting() });
+    if (!ctx.link && has("link")) add({ id: "link", label: "Add link…", icon: <Link2 />, kbd: keys("Ctrl+K"), onSelect: () => ed.openLink() });
+    if (!fmt.length) add({ id: "clear", label: "Clear formatting", icon: <Eraser />, kbd: keys("Ctrl+\\"), onSelect: () => ed.clearFormatting() });
   }
 
   // Insert (not in a cell)
@@ -200,7 +199,7 @@ export function defaultContextItems(ctx: ContextMenuContext): ContextMenuItem[] 
       { id: "delete", label: target === "table" ? "Delete table" : "Delete", icon: <Trash2 />, kbd: "Del", danger: true, onSelect: () => engine.removeAtom(index) });
   }
 
-  if (target !== "cell" && !atom) add(SEP, { id: "selectAll", label: "Select all", icon: <TextSelect />, kbd: k("Ctrl+A"), onSelect: () => ed.selectAll() });
+  if (target !== "cell" && !atom) add(SEP, { id: "selectAll", label: "Select all", icon: <TextSelect />, kbd: keys("Ctrl+A"), onSelect: () => ed.selectAll() });
   return tidy(out);
 }
 
