@@ -16,7 +16,7 @@ import {
 } from "./model";
 import { blockClass, blockData, cssText, formatBytes, listMarkers, mediaLayout, spanClass, spanStyle, type ListNumbering } from "./styles";
 import { blockLanguage, cleanLang, codeLines, type CodeOptions } from "./code";
-import { cardHtml, type CardKind } from "./cards";
+import { cardHtml, esc, type CardKind } from "./cards";
 
 // ── out ──────────────────────────────────────────────────────────────────────
 
@@ -32,8 +32,6 @@ export interface HtmlOptions {
   /** Card kinds of your own, beside the built-in ones. */
   cards?: readonly CardKind[];
 }
-
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 function spanHtml(s: Span, inline: boolean): string {
   const { text, ...m } = s;
