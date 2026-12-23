@@ -6,6 +6,9 @@
 import { BLOCK_SIZE, type Block, type Marks } from "./model";
 import { codeLabel } from "./code";
 
+// Here and not in UI/primitives, which is client code: the server-safe viewer uses it too.
+export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
+
 export interface Swatch { name: string; label: string; hex: string }
 
 /** Text colours. The hex is the light-theme value and the fallback in exported HTML; themes override the variable. */

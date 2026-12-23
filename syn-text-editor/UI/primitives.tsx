@@ -9,12 +9,14 @@ import { createContext, createElement, forwardRef, useContext, useEffect, useLay
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import type React from "react";
+import { cx } from "../core/styles";
 import type {
   ButtonProps, FieldProps, MenuItemProps, MenuLabelProps, ModalProps, PopoverProps, SliderProps, SlotName, SynComponents,
   ToolButtonProps, TooltipProps,
 } from "./slots";
 
 export type { ToolButtonProps } from "./slots";
+export { cx };
 
 // ── Replaceable parts ─────────────────────────────────────────────────────────
 /** The host's replacements (the editor's `components` option), provided by the editor view. */
@@ -35,8 +37,6 @@ export function overridable<P extends object>(name: SlotName, Default: Component
 
 /** useLayoutEffect in the browser, useEffect on a server (where layout effects only warn). */
 export const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
-
-export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
 /** Where layers are drawn — see the editor's `portal` option. */
 export type PortalTarget = "auto" | "body" | HTMLElement | (() => HTMLElement | null | undefined);

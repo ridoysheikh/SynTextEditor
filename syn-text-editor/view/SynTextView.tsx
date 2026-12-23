@@ -9,7 +9,7 @@ import { blockText, isAtom, toDoc, type Block, type Cell, type RichDoc, type Spa
 import { blockLanguage, codeLines, type CodeOptions } from "../core/code";
 import { CodeCopy } from "./CodeCopy";
 import { cardKind, cleanCardData, type CardKind } from "../core/cards";
-import { blockClass, blockData, fontFaceCSS, fontStylesheets, formatBytes, listMarkers, mediaLayout, resolveFonts, spanClass, spanStyle, usedFonts, type FontsConfig, type ListNumbering } from "../core/styles";
+import { blockClass, blockData, cx, fontFaceCSS, fontStylesheets, formatBytes, listMarkers, mediaLayout, resolveFonts, spanClass, spanStyle, usedFonts, type FontsConfig, type ListNumbering } from "../core/styles";
 
 export interface SynTextViewProps {
   /** A document, its JSON, or plain text. */
@@ -39,7 +39,6 @@ export interface SynTextViewProps {
   cards?: readonly CardKind[];
 }
 
-const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 const dataProps = (b: Block) => Object.fromEntries(Object.entries(blockData(b)).map(([k, v]) => [`data-${k}`, v]));
 
 export function SynTextView({ value, className, style, theme = "inherit", density, fallback = null, linkTarget = "_blank", fonts, components, code, numbering, cards }: SynTextViewProps) {
