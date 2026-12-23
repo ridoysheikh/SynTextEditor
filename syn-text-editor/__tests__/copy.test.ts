@@ -20,6 +20,17 @@ describe('copying without the Clipboard API', () => {
     expect(document.querySelector('textarea')).toBeNull()
   })
 
+  it('puts the selection back', async () => {
+    document.body.innerHTML = '<p>hello world</p>'
+    const text = document.querySelector('p')!.firstChild!
+    const sel = document.getSelection()!
+    sel.setBaseAndExtent(text, 5, text, 2)
+    // A browser moves the selection into the textarea.
+    allowCopy(true).mockImplementation(() => { sel.removeAllRanges(); return true })
+    await copyText('x')
+    expect([sel.anchorNode, sel.anchorOffset, sel.focusOffset]).toEqual([text, 5, 2])
+  })
+
   const copyLink = (editor: SynTextEditor) => {
     const ctx = { editor, target: 'link', link: 'https://x.com', readOnly: false, hasSelection: false, index: 0, x: 0, y: 0 } as unknown as ContextMenuContext
     const item = resolveContextItems(ctx)!.find((i) => typeof i === 'object' && i.id === 'copyLink')

@@ -17,10 +17,14 @@ export async function copyText(text: string): Promise<boolean> {
   // Inside a host's dialog, focus may only move within it — so the textarea goes where focus is.
   (document.activeElement?.closest("dialog, [role='dialog'], [aria-modal='true']") ?? document.body).appendChild(area);
   const prev = document.activeElement as HTMLElement | null;
+  const sel = document.getSelection();
+  const { anchorNode, anchorOffset, focusNode, focusOffset } = sel ?? {};
   area.select();
   let ok = false;
   try { ok = document.execCommand("copy"); } catch { ok = false; }
   area.remove();
+  // Focus goes last: setting a selection in the editor would pull it there from a dialog.
+  if (sel && anchorNode && focusNode) sel.setBaseAndExtent(anchorNode, anchorOffset!, focusNode, focusOffset!);
   prev?.focus?.({ preventScroll: true });
   return ok;
 }
