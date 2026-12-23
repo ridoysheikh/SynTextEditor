@@ -42,6 +42,14 @@ export interface StorageAdapter {
 export const kindOf = (mime: string | undefined): AssetKind =>
   mime?.startsWith("image/") ? "image" : mime?.startsWith("video/") ? "video" : "file";
 
+/** The kind a path or URL's extension names; null when it has none. */
+export function kindOfPath(url: string): AssetKind | null {
+  const path = url.split(/[?#]/)[0].toLowerCase();
+  if (/\.(png|jpe?g|gif|webp|avif|svg|bmp)$/.test(path)) return "image";
+  if (/\.(mp4|webm|og[gv]|mov|m4v)$/.test(path)) return "video";
+  return /\.[a-z0-9]{2,5}$/.test(path) ? "file" : null;
+}
+
 // ── REST ─────────────────────────────────────────────────────────────────────
 
 export interface RestEndpoint { url: string; method?: string }

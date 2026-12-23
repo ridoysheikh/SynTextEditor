@@ -4,10 +4,10 @@
 // operations the host gave (`list`, `upload`, `get`, `remove`). Without storage it offers a link, and small
 // images and video embedded inline.
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, File, Film, Image as ImageIcon, Link2, Loader2, RefreshCw, Search, Trash2, UploadCloud, FolderOpen } from "lucide-react";
 import { safeSrc } from "../../core/model";
-import { kindOf, type Asset, type AssetKind } from "../../core/storage";
+import { kindOf, kindOfPath, type Asset, type AssetKind } from "../../core/storage";
 import { formatBytes } from "../../core/styles";
 import { blockFromAsset, type SynTextEditor } from "../../SynTextEditor";
 import { Button, Field, Modal, overridable } from "../primitives";
@@ -278,14 +278,7 @@ function UploadPane({ editor, kind, multiple, thumbnail = false, onDone }: { edi
 function LinkPane({ editor, kind, action = "Insert", onInsert }: { editor: SynTextEditor; kind?: AssetKind; action?: string; onInsert: (a: Asset) => void }) {
   const [url, setUrl] = useState("");
   const [text, setText] = useState("");
-  const guess = useMemo<AssetKind>(() => {
-    if (kind) return kind;
-    const path = url.split(/[?#]/)[0].toLowerCase();
-    if (/\.(png|jpe?g|gif|webp|avif|svg|bmp)$/.test(path)) return "image";
-    if (/\.(mp4|webm|ogg|mov|m4v)$/.test(path)) return "video";
-    if (/\.[a-z0-9]{2,5}$/.test(path)) return "file";
-    return "image";
-  }, [url, kind]);
+  const guess = kindOfPath(url) ?? "image";
   const [as, setAs] = useState<AssetKind | null>(null);
   const k = kind ?? as ?? guess;
   const src = safeSrc(url);

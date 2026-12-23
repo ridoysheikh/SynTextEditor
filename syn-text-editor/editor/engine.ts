@@ -17,6 +17,7 @@ import {
 import { scrollDelta, scrollerOf } from "./caret";
 import * as ops from "../core/ops";
 import { caret, cmp, isCollapsed, ordered, type Active, type Pos, type Sel } from "../core/ops";
+import { kindOfPath } from "../core/storage";
 import { listMarkers, type ListNumbering } from "../core/styles";
 import * as tables from "../core/table";
 import { cellAt, cellDoc, withCell, type CellRef } from "../core/table";
@@ -1228,10 +1229,8 @@ export class RichEngine {
     if (!/^https?:\/\/\S+$/i.test(url) || this.cell) return null;
     const cur = this.doc.blocks[ordered(this.sel)[0].b];
     if (!cur || isAtom(cur) || blockLength(cur) > 0) return null;
-    const path = url.split(/[?#]/)[0].toLowerCase();
-    if (/\.(jpe?g|png|gif|webp|avif|bmp)$/.test(path) && this.opts.schema.has("image")) return { type: "image", src: url, spans: [] };
-    if (/\.(mp4|webm|mov|ogv|m4v)$/.test(path) && this.opts.schema.has("video")) return { type: "video", src: url, spans: [] };
-    return null;
+    const kind = kindOfPath(url);
+    return kind && kind !== "file" && this.opts.schema.has(kind) ? { type: kind, src: url, spans: [] } : null;
   }
   private onCopy(e: ClipboardEvent | DragEvent, cut: boolean) {
     this.catchUp();

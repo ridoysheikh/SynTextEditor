@@ -12,6 +12,8 @@ Install any version from its [GitHub release](https://github.com/ridoysheikh/Syn
 
 - **Copying works on plain `http` pages.** "Copy link address", "Copy image address" and Copy in the preview dialog
   did nothing there. They now use the same fallback as the code block's Copy button.
+- **Paste and the gallery know the same media addresses.** Pasting an `.svg` or `.ogg` address embeds it, and the
+  gallery reads `.ogv` as a video.
 
 ## [1.4.0] - 2026-12-17
 
