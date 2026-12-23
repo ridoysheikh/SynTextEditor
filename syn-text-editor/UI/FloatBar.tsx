@@ -1,7 +1,4 @@
 "use client";
-// ─── The floating bar ─────────────────────────────────────────────────────────
-// Over a selected image, video, file, rule or table — and over a table while the caret is in a cell: the
-// controls for that one thing. It lives inside the scrolling area, so it scrolls with what it points at.
 
 import { useRef, type ReactNode } from "react";
 import {

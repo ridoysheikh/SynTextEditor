@@ -1,4 +1,3 @@
-/* The dev page's stylesheet: the library's two sheets plus Tailwind for the demo app itself. */
 @import './layout.css';
 @import './theme.css';
 @import 'tailwindcss';

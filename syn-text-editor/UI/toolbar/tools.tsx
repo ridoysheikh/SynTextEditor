@@ -1,7 +1,4 @@
 "use client";
-// ─── Toolbar tools ────────────────────────────────────────────────────────────
-// Every control on the toolbar, each standalone: `<BoldTool editor={editor} />` works in a toolbar of the host's
-// own. They read the editor's state through `useToolState` and act through the instance.
 
 import { createElement, useContext, useState, type CSSProperties, type ReactNode } from "react";
 import {
@@ -34,7 +31,6 @@ export function useUI(editor: SynTextEditor): UIState {
 }
 export type { ToolProps };
 
-// ── history ───────────────────────────────────────────────────────────────────
 export function UndoTool({ editor }: ToolProps) {
   const { state, off } = useToolState(editor);
   return <ToolButton label="Undo" kbd={keys("Ctrl+Z")} disabled={off || !state?.canUndo} onClick={() => editor.undo()}><Undo2 /></ToolButton>;
@@ -44,7 +40,6 @@ export function RedoTool({ editor }: ToolProps) {
   return <ToolButton label="Redo" kbd={keys("Ctrl+Shift+Z")} disabled={off || !state?.canRedo} onClick={() => editor.redo()}><Redo2 /></ToolButton>;
 }
 
-// ── marks ─────────────────────────────────────────────────────────────────────
 const MARKS: Record<Toggle, { label: string; kbd: string; Icon: typeof Bold }> = {
   bold: { label: "Bold", kbd: "Ctrl+B", Icon: Bold },
   italic: { label: "Italic", kbd: "Ctrl+I", Icon: Italic },
@@ -67,7 +62,6 @@ export function ScriptTool({ editor, script }: ToolProps & { script: "sub" | "su
   );
 }
 
-// ── block style ───────────────────────────────────────────────────────────────
 const BLOCK_PREVIEW: Record<TextType, CSSProperties> = {
   p: {}, h1: { fontSize: 20, fontWeight: 700 }, h2: { fontSize: 17, fontWeight: 700 }, h3: { fontSize: 15, fontWeight: 600 },
   h4: { fontSize: 13.5, fontWeight: 600 }, quote: { fontStyle: "italic" }, code: { fontFamily: "var(--se-font-mono)", fontSize: 12 },
@@ -100,7 +94,6 @@ export function BlockToggleTool({ editor, type }: ToolProps & { type: "quote" | 
   );
 }
 
-// ── font & size ───────────────────────────────────────────────────────────────
 export function FontTool({ editor }: ToolProps) {
   const { state, off } = useToolState(editor);
   const { fonts } = editor.palette;
@@ -160,7 +153,6 @@ export function SizeTool({ editor }: ToolProps) {
   );
 }
 
-// ── colour ────────────────────────────────────────────────────────────────────
 export function ColorTool({ editor, kind }: ToolProps & { kind: "color" | "highlight" }) {
   const { state, off } = useToolState(editor);
   const { colors, highlights } = editor.palette;

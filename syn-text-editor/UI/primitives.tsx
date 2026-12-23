@@ -1,9 +1,4 @@
 "use client";
-// ─── UI primitives ────────────────────────────────────────────────────────────
-// The button, popover, menu and modal every tool is built from. Exported so a host composing its own toolbar
-// gets the same look without copying styles. Menus and dialogs are portalled inside a `.se-layer` carrying the
-// editor's theme class and variables, so they theme with it and escape any overflow — into the host's dialog when
-// the editor sits in one (a modal keeps clicks and focus inside itself), else into <body>.
 
 import { createContext, createElement, forwardRef, useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -18,14 +13,10 @@ import type {
 export type { ToolButtonProps } from "./slots";
 export { cx };
 
-// ── Replaceable parts ─────────────────────────────────────────────────────────
 /** The host's replacements (the editor's `components` option), provided by the editor view. */
 export const ComponentsContext = createContext<Partial<SynComponents>>({});
 
-/**
- * The slot `name`: the host's replacement when there is one (given `Default`), otherwise `Default` itself.
- * Every part of the UI goes through one of these.
- */
+/** The slot `name`: the host's replacement when there is one (given `Default`), otherwise `Default` itself. */
 export function overridable<P extends object>(name: SlotName, Default: ComponentType<P>): ComponentType<P> {
   function Slot(props: P) {
     const C = useContext(ComponentsContext)[name] as ComponentType<P & { Default: ComponentType<P> }> | undefined;
@@ -44,10 +35,7 @@ export type PortalTarget = "auto" | "body" | HTMLElement | (() => HTMLElement | 
 /** The theme a portalled layer copies from its editor; `anchor` is an element inside the editor. */
 export const LayerContext = createContext<{ className: string; style: CSSProperties; anchor?: { current: HTMLElement | null }; portal?: PortalTarget }>({ className: "", style: {} });
 
-/**
- * A dialog the editor sits in. Modal hosts (Radix, Headless UI, MUI, a native `<dialog>`…) make everything outside
- * themselves inert — no clicks, no focus, no wheel — so the editor's layers must be drawn inside them.
- */
+/** Modal hosts (Radix, MUI, a native `<dialog>`…) make everything outside themselves inert, so layers must be drawn inside. */
 export const PORTAL_HOSTS = 'dialog[open], [data-se-portal], [aria-modal="true"], [role="dialog"], [role="alertdialog"]';
 
 /** The element a layer of the editor at `anchor` is portalled into. */
@@ -60,9 +48,8 @@ export function layerHost(anchor: HTMLElement | null | undefined, portal: Portal
 }
 
 /**
- * Where a layer may draw, in viewport px. Fixed positioning starts from the viewport, unless an ancestor is a
- * containing block for it (a `transform`, `filter`, `contain`…, which a host dialog often has) — then `x`/`y` is that
- * box's origin, and when it clips (`overflow`), the room is cut to it.
+ * Where a layer may draw, in viewport px. `x`/`y` is the origin of `position: fixed`, which a `transform`, `filter` or
+ * `contain` on a host's dialog moves away from the viewport's.
  */
 export interface LayerFrame { x: number; y: number; left: number; top: number; right: number; bottom: number; width: number; height: number }
 
@@ -101,9 +88,8 @@ export function layerFrame(inside: Element | null | undefined): LayerFrame {
   return frame;
 }
 
-// ── Escape ────────────────────────────────────────────────────────────────────
-// One listener on window, in the capture phase — ahead of a host dialog's own (on document), which would otherwise
-// close the whole dialog when Escape was meant for a menu inside the editor. The newest open thing closes first.
+// One listener on window, in the capture phase: a host dialog's own (on document) would otherwise close the whole dialog
+// when Escape was meant for a menu inside the editor. The newest open thing closes first.
 interface EscapeEntry { close: () => void; within?: () => (Element | null | undefined)[] }
 const escapes: EscapeEntry[] = [];
 function onEscape(e: KeyboardEvent) {
@@ -118,10 +104,7 @@ function onEscape(e: KeyboardEvent) {
     return;
   }
 }
-/**
- * While `active`, Escape calls `close` — and goes no further (not to the editor, not to a dialog around it).
- * `within` limits it to keys pressed inside those elements.
- */
+/** While `active`, Escape calls `close` and goes no further. `within` limits it to keys pressed inside those elements. */
 export function useEscape(active: boolean, close: () => void, within?: () => (Element | null | undefined)[]) {
   const ref = useRef(close);
   ref.current = close;
@@ -140,20 +123,14 @@ export function useEscape(active: boolean, close: () => void, within?: () => (El
   }, [active]);
 }
 
-/**
- * Whether an element sits in a dark theme it inherits — a `.dark` ancestor (Tailwind's class strategy) with no
- * `.se-light` nearer to it.
- */
+/** Whether the nearest theme class above an element is `.dark` (Tailwind's class strategy), not `.se-light`. */
 export function inheritsDark(el: HTMLElement | null | undefined): boolean {
   const dark = el?.closest(".dark, .se-dark");
   const light = el?.closest(".se-light, .light");
   return !!dark && (!light || dark.contains(light) === false);
 }
 
-/**
- * A portal into <body> that keeps the editor's theme — its theme class, its `vars`, and (for `theme: "inherit"`)
- * the darkness it inherits from where it sits, which a portal in <body> would otherwise lose.
- */
+/** A portal that keeps the editor's theme: its class, its `vars`, and the darkness it inherits from where it sits. */
 export function Layer({ children }: { children: ReactNode }) {
   const { className, style, anchor, portal } = useContext(LayerContext);
   if (typeof document === "undefined") return null;
@@ -170,7 +147,6 @@ export function Layer({ children }: { children: ReactNode }) {
 /** Keeps the editor's selection when a toolbar control is clicked. */
 export const keep = (e: React.MouseEvent) => { e.preventDefault(); };
 
-// ── Tooltip ───────────────────────────────────────────────────────────────────
 const TipContext = createContext<(tip: { text: string; kbd?: string; rect: DOMRect } | null) => void>(() => {});
 export const TipProvider = TipContext.Provider;
 
@@ -209,7 +185,6 @@ function TooltipBase({ text, kbd, rect }: TooltipProps) {
 /** The tooltip of toolbar buttons. Slot `Tooltip`. */
 export const Tooltip = overridable("Tooltip", TooltipBase);
 
-// ── Toolbar button ────────────────────────────────────────────────────────────
 const ToolButtonBase = forwardRef<HTMLButtonElement, ToolButtonProps>(function ToolButtonBase({ label, kbd, active, open, wide, children, className, onMouseEnter, onMouseLeave, ...rest }, ref) {
   const tip = useContext(TipContext);
   return (
@@ -238,11 +213,9 @@ export const ToolButton = forwardRef<HTMLButtonElement, ToolButtonProps>(functio
 
 export const Divider = overridable("Divider", function DividerBase() { return <span className="se-sep" aria-hidden />; });
 
-// ── Popover ───────────────────────────────────────────────────────────────────
 /**
- * Where a floating panel of natural height `h` goes beside the span [start, end] on an axis of length `size`:
- * after it if it fits, else before it if it fits, else on the roomier side — with `max`, the room it has there, so
- * the panel scrolls instead of leaving the screen.
+ * Where a panel of height `h` goes beside [start, end] on an axis of length `size`: after if it fits, else before, else
+ * the roomier side. `max` is the room there.
  */
 export function fitAxis(start: number, end: number, h: number, size: number, gap = 4, margin = 6): { at: number; max: number } {
   const after = size - end - gap - margin;
@@ -262,9 +235,8 @@ export function revealRow(panel: HTMLElement | null, sel = '[data-focus], [aria-
 }
 
 /**
- * A floating panel under `anchor`, flipped above when there's no room, kept on screen — and never taller or wider
- * than the room it has (`--se-popover-max-h` / `--se-popover-max-w` cap it; past that it scrolls). Closes on
- * Escape, on a click outside, and when the editor scrolls away.
+ * A floating panel by `anchor`, kept on screen and scrolling when taller than its room. Closes on Escape, on a click
+ * outside, and when the editor scrolls away.
  */
 function PopoverBase({ anchor, open, onClose, children, align = "start", className, style, role = "dialog", label }: PopoverProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -370,7 +342,6 @@ export const MenuItem = overridable("MenuItem", MenuItemBase);
 export const MenuSeparator = overridable("MenuSeparator", function MenuSeparatorBase() { return <div className="se-menu-sep" role="separator" />; });
 export const MenuLabel = overridable("MenuLabel", function MenuLabelBase({ children }: MenuLabelProps) { return <div className="se-menu-label">{children}</div>; });
 
-// ── Modal ─────────────────────────────────────────────────────────────────────
 function ModalBase({ title, onClose, children, footer, width = 520, label, headExtra, variant = "dialog", kind }: ModalProps) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -429,11 +400,7 @@ export const Field = overridable("Field", function FieldBase({ label, children }
   return <label className="se-field"><span>{label}</span>{children}</label>;
 });
 
-// ── Slider ────────────────────────────────────────────────────────────────────
-/**
- * A range control drawn by the library (no native `<input type="range">`): drag, click the track, or use the keys —
- * ← → ↑ ↓ step, Page Up / Down ten steps, Home / End the ends. `track` paints the track (e.g. a hue gradient).
- */
+/** A range control. `track` paints the track, such as a hue gradient. */
 function SliderBase({ value, min = 0, max = 100, step = 1, onChange, label, valueText, track, className, style }: SliderProps) {
   const ref = useRef<HTMLDivElement>(null);
   const snap = (v: number) => Math.min(max, Math.max(min, Math.round((v - min) / step) * step + min));

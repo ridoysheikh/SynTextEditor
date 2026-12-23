@@ -1,8 +1,4 @@
 "use client";
-// ─── Media library ────────────────────────────────────────────────────────────
-// Browse, search, upload, inspect and delete what the host's storage holds, and insert it — all through the four
-// operations the host gave (`list`, `upload`, `get`, `remove`). Without storage it offers a link, and small
-// images and video embedded inline.
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, File, Film, Image as ImageIcon, Link2, Loader2, RefreshCw, Search, Trash2, UploadCloud, FolderOpen } from "lucide-react";

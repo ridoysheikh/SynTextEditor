@@ -1,7 +1,4 @@
 "use client";
-// ─── The code bar ─────────────────────────────────────────────────────────────
-// Over the header of the code block the caret is in (or the one under the pointer): the language, a file name, line
-// numbers, wrapping and Copy. It lives inside the scrolling area, like the floating bar, so it scrolls with its block.
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Copy, FileCode2, ListOrdered, Search, WrapText } from "lucide-react";

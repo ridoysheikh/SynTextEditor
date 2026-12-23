@@ -1,12 +1,4 @@
-/* ─────────────────────────────────────────────
-   SynTextEditor — Colour theme
-   Import this for the default light/dark colours.
-   Skip it and define your own --se-* variables on
-   .se-root (and .se-layer, for menus and dialogs)
-   to fully custom-theme. Every value is a plain
-   variable, so a subclass or a wrapper class can
-   override any of them.
-────────────────────────────────────────────── */
+/* Optional: skip it and define the --se-* variables on .se-root and .se-layer yourself. */
 
 /* A standalone viewer carries its own variables; inside the editor or a dialog it inherits theirs. */
 .se-root, .se-layer, .se-scope, .se-content:where(:not(.se-root .se-content):not(.se-layer .se-content)) {

@@ -1,11 +1,3 @@
-// ─── Replaceable parts ────────────────────────────────────────────────────────
-// Every piece of the editor's UI is a named slot with a library default. The `components` option swaps any of
-// them for your own: it gets the same props, plus `Default` — the library's own — to wrap or fall back to.
-//
-//   useSynTextEditor({ components: { Button: MyButton, Modal: MyModal, tools: { bold: MyBold, ai: AskAI } } })
-//
-// Define replacements once (module scope or useMemo): a new component identity every render remounts that part.
-
 import type { ButtonHTMLAttributes, ComponentType, CSSProperties, ReactNode, RefAttributes } from "react";
 import type { AssetKind } from "../core/storage";
 import type { Swatch } from "../core/styles";
@@ -119,6 +111,7 @@ export interface ColorMenuProps {
 }
 export interface ToolProps { editor: SynTextEditor }
 
+/** Your replacements for the UI's parts. Define them once: a new identity on each render remounts the part. */
 export interface SynComponents {
   Button: Replacement<ButtonProps>;
   /** Must pass its ref on to the button: menus anchor to it. */
@@ -150,10 +143,7 @@ export interface SynComponents {
   CardDialog: Replacement<CardDialogProps>;
   PreviewDialog: Replacement<DialogProps>;
 
-  /**
-   * Toolbar tools by id: replace a built-in (`bold`, `font`, `color`…) or add your own and name it in `toolbar`.
-   * A replaced built-in gets `Default`.
-   */
+  /** Toolbar tools by id: replace a built-in (it gets `Default`), or add your own and name it in `toolbar`. */
   tools: Record<string, ComponentType<ToolProps & { Default?: ComponentType<ToolProps> }>>;
 }
 export type ComponentsConfig = Partial<SynComponents>;

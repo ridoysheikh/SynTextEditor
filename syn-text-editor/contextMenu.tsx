@@ -1,7 +1,4 @@
 "use client";
-// ─── The right-click menu: its rows ───────────────────────────────────────────
-// The default rows for what was clicked — text, a link, an image, video, file, rule, a table or a cell — kept to
-// what the editor allows, then the host's `contextMenu.items` applied on top. The menu itself is UI/ContextMenu.
 
 import {
   AlignCenter, AlignLeft, AlignRight, AppWindow, ArrowDown, ArrowDownToLine, ArrowLeftToLine, ArrowRightToLine, ArrowUp, ArrowUpToLine,

@@ -1,12 +1,3 @@
-/* ─────────────────────────────────────────────
-   SynTextEditor — Tailwind v4 bridge
-   @import "@syntext/react/tailwind" after
-   "tailwindcss" to use the editor's tokens as
-   utilities in your own UI (bg-se-surface,
-   text-se-accent, border-se-border…). They read
-   the same --se-* variables, so they follow the
-   editor's theme and your overrides.
-────────────────────────────────────────────── */
 @theme inline {
   --color-se-bg:        var(--se-bg);
   --color-se-surface:   var(--se-surface);

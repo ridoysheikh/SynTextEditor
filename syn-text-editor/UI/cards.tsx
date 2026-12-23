@@ -1,7 +1,4 @@
 "use client";
-// ─── Cards: the picker and the dialog ─────────────────────────────────────────
-// A card is a few named fields (see `core/cards`). The dialog is made from the kind's field list — so a kind you
-// add gets its own dialog with no UI code — and shows the card as it will look, live, above the fields.
 
 import { useRef, useState } from "react";
 import {

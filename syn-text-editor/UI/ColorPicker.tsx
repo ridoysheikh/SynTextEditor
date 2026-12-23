@@ -1,8 +1,4 @@
 "use client";
-// ─── Colour picker ────────────────────────────────────────────────────────────
-// Drawn by the library, never the browser's `<input type="color">`, so it looks the same everywhere and themes
-// with the editor: a saturation × brightness square, a hue slider, and a hex field. Pointer, touch and keys
-// (arrows; Shift for bigger steps; Enter applies).
 
 import { useEffect, useRef, useState } from "react";
 import { Slider, overridable } from "./primitives";

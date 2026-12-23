@@ -1,7 +1,4 @@
 "use client";
-// ─── The right-click menu ─────────────────────────────────────────────────────
-// Draws `editor.getUI().contextMenu`: rows, submenus that open on hover or →, and keyboard control (↑ ↓ → ←
-// Enter Esc). It never takes focus from the editor, so the selection the menu acts on stays put.
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Check, ChevronRight } from "lucide-react";
@@ -19,6 +16,7 @@ const step = (items: ContextMenuItem[], from: number, dir: 1 | -1) => {
   return from;
 };
 
+/** Never takes focus from the editor, so the selection the menu acts on stays put. */
 function ContextMenuBase({ editor }: { editor: SynTextEditor }) {
   const ui = useUI(editor);
   const open = ui.contextMenu;

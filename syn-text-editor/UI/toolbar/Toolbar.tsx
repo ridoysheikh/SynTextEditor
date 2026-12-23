@@ -1,7 +1,4 @@
 "use client";
-// ─── The toolbar ──────────────────────────────────────────────────────────────
-// Lays out groups of tools by id, leaving out any whose format the editor's schema doesn't allow (a "basic"
-// editor given the full layout still shows only bold, italic, lists and links).
 
 import { Fragment } from "react";
 import type { Format } from "../../core/model";

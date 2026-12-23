@@ -1,13 +1,4 @@
-/* ─────────────────────────────────────────────
-   SynTextEditor — Layout & structure
-   Always import this. Every rule is scoped under
-   .se-root (the editor), .se-layer (its menus and
-   dialogs, portalled to <body>) or .se-content
-   (a document, in the editor or the viewer), so
-   nothing leaks into the host page and the host's
-   rules don't reach in. No colour values here —
-   those are --se-* variables (theme.css).
-────────────────────────────────────────────── */
+/* Structure only, scoped under .se-root, .se-layer or .se-content. Colours are variables, set in theme.css. */
 
 /* .se-scope: carries the variables for editor tools placed outside the editor (a host-built toolbar). */
 .se-root, .se-layer, .se-scope, .se-content:where(:not(.se-root .se-content):not(.se-layer .se-content)) {

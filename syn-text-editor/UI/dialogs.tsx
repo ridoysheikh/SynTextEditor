@@ -1,6 +1,4 @@
 "use client";
-// ─── Dialogs and bars ─────────────────────────────────────────────────────────
-// The link dialog, media details, preview, the find bar and the status bar. Each takes the editor instance.
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Camera, CaseSensitive, ChevronDown, ChevronUp, Copy, ExternalLink, Images, Loader2, Unlink, Upload, X } from "lucide-react";
