@@ -14,7 +14,7 @@ import { colorValue } from "../../core/styles";
 import { ColorPicker, recentColors, rememberColor } from "../ColorPicker";
 import type { EditorState } from "../../editor/engine";
 import { useEditorValue } from "../../hooks";
-import type { SynTextEditor, UIState } from "../../SynTextEditor";
+import type { SynTextEditor, UIState, Upload } from "../../SynTextEditor";
 import { ComponentsContext, keep, MenuItem, MenuLabel, MenuSeparator, overridable, PopoverButton, ToolButton } from "../primitives";
 import type { ColorMenuProps, ToolProps } from "../slots";
 import { CardIcon } from "../cards";
@@ -361,16 +361,20 @@ export function FullscreenTool({ editor }: ToolProps) {
   return <ToolButton label={ui.fullscreen ? "Exit full screen" : "Full screen"} active={ui.fullscreen} onClick={() => editor.toggleFullscreen()}>{ui.fullscreen ? <Shrink /> : <Expand />}</ToolButton>;
 }
 
+/** Uploads under way (with their average progress, 0 to 1) and those that failed. */
+export function uploadProgress(uploads: Upload[]) {
+  const busy = uploads.filter((u) => !u.error);
+  const failed = uploads.filter((u) => u.error);
+  return { busy, failed, progress: busy.length ? busy.reduce((n, u) => n + u.progress, 0) / busy.length : 0 };
+}
+
 /** A compact count (words, with the characters in its tooltip) and upload progress — the status bar, as a toolbar tool. */
 export function StatusTool({ editor }: ToolProps) {
   const { state } = useToolState(editor);
-  const ui = useUI(editor);
   const max = editor.config.maxLength;
   const len = state?.length ?? editor.getLength();
   const words = state?.words ?? editor.getWords();
-  const busy = ui.uploads.filter((u) => !u.error);
-  const failed = ui.uploads.filter((u) => u.error);
-  const progress = busy.length ? busy.reduce((n, u) => n + u.progress, 0) / busy.length : 0;
+  const { busy, failed, progress } = uploadProgress(useUI(editor).uploads);
   return (
     <span className="se-status" aria-live="polite">
       {failed.map((u) => <span key={u.id} className="se-error" title={`${u.name}: ${u.error}`}>Upload failed</span>)}

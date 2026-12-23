@@ -14,7 +14,7 @@ import { captureFrame } from "../view/player";
 import { SynTextView } from "../view/SynTextView";
 import { VideoPlayer as DefaultVideoPlayer } from "../view/VideoPlayer";
 import { Button, Field, Modal, ToolButton, cx, overridable } from "./primitives";
-import { keys, useToolState, useUI } from "./toolbar/tools";
+import { keys, uploadProgress, useToolState, useUI } from "./toolbar/tools";
 
 /** The video player of the dialog preview. Slot `VideoPlayer`. */
 const VideoPlayer = overridable("VideoPlayer", DefaultVideoPlayer);
@@ -337,12 +337,9 @@ function FindBarBase({ editor }: { editor: SynTextEditor }) {
 
 function StatusBarBase({ editor, className, style }: { editor: SynTextEditor; className?: string; style?: CSSProperties }) {
   const { state } = useToolState(editor);
-  const ui = useUI(editor);
   const max = editor.config.maxLength;
   const len = state?.length ?? editor.getLength();
-  const busy = ui.uploads.filter((u) => !u.error);
-  const failed = ui.uploads.filter((u) => u.error);
-  const progress = busy.length ? busy.reduce((n, u) => n + u.progress, 0) / busy.length : 0;
+  const { busy, failed, progress } = uploadProgress(useUI(editor).uploads);
   return (
     <div className={cx("se-statusbar", className)} style={style}>
       <span>{(state?.words ?? editor.getWords()).toLocaleString()} words</span>
