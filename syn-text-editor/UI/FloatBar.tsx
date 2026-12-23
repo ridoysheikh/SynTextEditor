@@ -3,48 +3,50 @@
 // Over a selected image, video, file, rule or table — and over a table while the caret is in a cell: the
 // controls for that one thing. It lives inside the scrolling area, so it scrolls with what it points at.
 
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import {
   AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowDownToLine, ArrowLeftToLine, ArrowRightToLine, ArrowUp, ArrowUpToLine,
   ChevronDown, Columns3, Crop, Heading, Image as ImageIcon, Link2, Pencil, Replace, Rows3, TableCellsMerge, TableCellsSplit, Trash2, WrapText,
 } from "lucide-react";
 import type { Block } from "../core/model";
 import type { SynTextEditor } from "../SynTextEditor";
-import { MenuItem, MenuSeparator, PopoverButton, ToolButton, useIsoLayoutEffect, overridable } from "./primitives";
+import { MenuItem, MenuSeparator, PopoverButton, ToolButton, overridable } from "./primitives";
 import { keys, useToolState } from "./toolbar/tools";
+import { useBarPosition, type PlaceBar } from "./useBarPosition";
 
 /** What the Size button shows: the width as set, or "Auto". */
 const sizeLabel = (b: Block) => (b.w ? `${b.w}${b.h ? ` × ${b.h}` : ""}` : b.width ? `${b.width}%${b.h ? ` × ${b.h}` : ""}` : "Auto");
 
+function MoveTools({ editor, b }: { editor: SynTextEditor; b: number }) {
+  const e = editor.engine;
+  return (
+    <>
+      <ToolButton label="Move up" disabled={b === 0} onClick={() => e?.moveAtom(-1, b)}><ArrowUp /></ToolButton>
+      <ToolButton label="Move down" disabled={b >= editor.getDoc().blocks.length - 1} onClick={() => e?.moveAtom(1, b)}><ArrowDown /></ToolButton>
+      <ToolButton label="Remove" kbd="Delete" onClick={() => e?.removeAtom(b)}><Trash2 /></ToolButton>
+    </>
+  );
+}
+
+const aboveTarget: PlaceBar = (el, bar, scroller) => {
+  const target = el.querySelector<HTMLElement>(".se-figure, .se-file-link, .se-table, .se-card > *") ?? el;
+  const t = target.getBoundingClientRect();
+  const s = scroller.getBoundingClientRect();
+  const w = bar.offsetWidth;
+  let top = t.top - s.top + scroller.scrollTop - bar.offsetHeight - 8;
+  if (top < scroller.scrollTop + 4) top = t.top - s.top + scroller.scrollTop + 8;     // no room above: inside the top
+  const left = t.left - s.left + t.width / 2 - w / 2;
+  return { top, left: Math.max(6, Math.min(left, scroller.clientWidth - w - 6)) };
+};
+
 function FloatBarBase({ editor, surface, scroller }: { editor: SynTextEditor; surface: HTMLElement | null; scroller: HTMLElement | null }) {
   const { state } = useToolState(editor);
   const bar = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const index = state?.atom ?? state?.cell?.b ?? null;
   const block: Block | undefined = index !== null ? editor.getDoc().blocks[index] : undefined;
   const visible = !!block && !editor.isReadOnly() && !!state?.focused;
 
-  useIsoLayoutEffect(() => {
-    if (!visible || !surface || !scroller || index === null) { setPos(null); return; }
-    const place = () => {
-      const el = surface.children[index] as HTMLElement | undefined;
-      const target = (el?.querySelector(".se-figure, .se-file-link, .se-table, .se-card > *") as HTMLElement | null) ?? el;
-      if (!target || !bar.current) return;
-      const t = target.getBoundingClientRect();
-      const s = scroller.getBoundingClientRect();
-      const h = bar.current.offsetHeight;
-      const w = bar.current.offsetWidth;
-      let top = t.top - s.top + scroller.scrollTop - h - 8;
-      if (top < scroller.scrollTop + 4) top = t.top - s.top + scroller.scrollTop + 8;     // no room above: inside the top
-      let left = t.left - s.left + t.width / 2 - w / 2;
-      left = Math.max(6, Math.min(left, scroller.clientWidth - w - 6));
-      setPos({ top, left });
-    };
-    place();
-    const ro = new ResizeObserver(place);
-    ro.observe(surface);
-    return () => ro.disconnect();
-  }, [visible, surface, scroller, index, block]);
+  const pos = useBarPosition(bar, { surface, scroller, index, block, visible }, aboveTarget);
 
   if (!visible || !block) return null;
   const b = index!;
@@ -59,9 +61,7 @@ function FloatBarBase({ editor, surface, scroller }: { editor: SynTextEditor; su
       <>
         <ToolButton label="Edit card" onClick={() => editor.openCard(b)}><Pencil /></ToolButton>
         <span className="se-sep" />
-        <ToolButton label="Move up" disabled={b === 0} onClick={() => e?.moveAtom(-1, b)}><ArrowUp /></ToolButton>
-        <ToolButton label="Move down" disabled={b >= editor.getDoc().blocks.length - 1} onClick={() => e?.moveAtom(1, b)}><ArrowDown /></ToolButton>
-        <ToolButton label="Remove" kbd="Delete" onClick={() => e?.removeAtom(b)}><Trash2 /></ToolButton>
+        <MoveTools editor={editor} b={b} />
       </>
     );
   } else if (table) {
@@ -148,15 +148,13 @@ function FloatBarBase({ editor, surface, scroller }: { editor: SynTextEditor; su
           </>
         )}
         <span className="se-sep" />
-        <ToolButton label="Move up" disabled={b === 0} onClick={() => e?.moveAtom(-1, b)}><ArrowUp /></ToolButton>
-        <ToolButton label="Move down" disabled={b >= editor.getDoc().blocks.length - 1} onClick={() => e?.moveAtom(1, b)}><ArrowDown /></ToolButton>
-        <ToolButton label="Remove" kbd="Delete" onClick={() => e?.removeAtom(b)}><Trash2 /></ToolButton>
+        <MoveTools editor={editor} b={b} />
       </>
     );
   }
   return (
     <div ref={bar} className="se-float" role="toolbar" aria-label={table ? "Table" : block.type === "card" ? "Card" : "Media"}
-      style={{ top: pos?.top ?? -9999, left: pos?.left ?? -9999 }} onMouseDown={(ev) => ev.preventDefault()}>
+      style={pos} onMouseDown={(ev) => ev.preventDefault()}>
       {tools}
     </div>
   );

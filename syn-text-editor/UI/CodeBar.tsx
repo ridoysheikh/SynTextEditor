@@ -7,8 +7,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Copy, FileCode2, ListOrdered, Search, WrapText } from "lucide-react";
 import { blockLanguage, CODE_LANGUAGES, codeLanguage, type CodeLanguage } from "../core/code";
 import type { SynTextEditor } from "../SynTextEditor";
-import { Button, MenuItem, MenuSeparator, PopoverButton, ToolButton, overridable, useIsoLayoutEffect } from "./primitives";
+import { Button, MenuItem, MenuSeparator, PopoverButton, ToolButton, overridable } from "./primitives";
 import { useToolState } from "./toolbar/tools";
+import { useBarPosition, type PlaceBar } from "./useBarPosition";
 
 /** The block index of the code block under the pointer, if any. */
 function useHovered(surface: HTMLElement | null): number | null {
@@ -65,11 +66,20 @@ function TitleForm({ value, onApply }: { value: string; onApply: (v: string) => 
   );
 }
 
+const overHeader: PlaceBar = (el, bar, scroller) => {
+  const t = el.getBoundingClientRect();
+  const s = scroller.getBoundingClientRect();
+  const head = parseFloat(getComputedStyle(el).getPropertyValue("--se-code-head-h")) || 30;
+  return {
+    top: t.top - s.top + scroller.scrollTop + Math.max(0, (head - bar.offsetHeight) / 2),
+    left: Math.max(6, t.right - s.left + scroller.scrollLeft - bar.offsetWidth - 4),
+  };
+};
+
 function CodeBarBase({ editor, surface, scroller }: { editor: SynTextEditor; surface: HTMLElement | null; scroller: HTMLElement | null }) {
   const { state } = useToolState(editor);
   const hovered = useHovered(surface);
   const bar = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const [copied, setCopied] = useState(false);
   const [pinned, setPinned] = useState<number | null>(null);    // a menu of this bar is open: keep it on its block
   const readOnly = editor.isReadOnly();
@@ -77,25 +87,7 @@ function CodeBarBase({ editor, surface, scroller }: { editor: SynTextEditor; sur
   const block = index !== null ? editor.getDoc().blocks[index] : undefined;
   const visible = block?.type === "code";
 
-  useIsoLayoutEffect(() => {
-    if (!visible || !surface || !scroller || index === null) { setPos(null); return; }
-    const place = () => {
-      const el = surface.children[index] as HTMLElement | undefined;
-      if (!el || !bar.current) return;
-      const t = el.getBoundingClientRect();
-      const s = scroller.getBoundingClientRect();
-      const head = parseFloat(getComputedStyle(el).getPropertyValue("--se-code-head-h")) || 30;
-      const h = bar.current.offsetHeight;
-      const w = bar.current.offsetWidth;
-      const top = t.top - s.top + scroller.scrollTop + Math.max(0, (head - h) / 2);
-      const left = Math.max(6, t.right - s.left + scroller.scrollLeft - w - 4);
-      setPos({ top, left });
-    };
-    place();
-    const ro = new ResizeObserver(place);
-    ro.observe(surface);
-    return () => ro.disconnect();
-  }, [visible, surface, scroller, index, block]);
+  const pos = useBarPosition(bar, { surface, scroller, index, block, visible }, overHeader);
 
   useEffect(() => { setCopied(false); }, [index]);
   if (!visible || !block || index === null) return null;
@@ -111,7 +103,7 @@ function CodeBarBase({ editor, surface, scroller }: { editor: SynTextEditor; sur
 
   return (
     <div ref={bar} className="se-float se-codebar" role="toolbar" aria-label="Code block"
-      style={{ top: pos?.top ?? -9999, left: pos?.left ?? -9999 }} onMouseDown={(ev) => ev.preventDefault()}>
+      style={pos} onMouseDown={(ev) => ev.preventDefault()}>
       {!readOnly && (
         <>
           <span onMouseDown={() => setPinned(b)}>
