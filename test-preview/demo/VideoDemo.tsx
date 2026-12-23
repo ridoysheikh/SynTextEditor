@@ -1,6 +1,3 @@
-// ─── Video demo ───────────────────────────────────────────────────────────────
-// A video with a custom thumbnail, one without (shows its first frame), the editor beside the viewer.
-
 import { useEffect, useMemo, useState } from 'react'
 import { useSynTextEditor } from '@syn/react'
 import { createMemoryStorage } from '@syn/core/storage'

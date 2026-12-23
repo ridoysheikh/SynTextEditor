@@ -49,10 +49,8 @@ export default defineConfig({
       external: ['react', 'react-dom', 'react/jsx-runtime', 'lucide-react', 'marked'],
       output: {
         assetFileNames: 'index.css',
-        // The editor entry is client code for Next.js' App Router; the view entry must not be.
-        // The video player and the code block's Copy button (hooks) are their own chunk, also a client boundary: the
-        // server-safe `view` entry imports them, and a Server Component importing `view` gets client components there
-        // rather than a hooks error.
+        // Hooks used by the server-safe `view` entry go in their own client chunk, so a Server Component importing it gets
+        // client components instead of a hooks error.
         manualChunks: (id) => (/syn-text-editor\/view\/(VideoPlayer|player|CodeCopy)\./.test(id) ? 'player' : undefined),
         banner: (chunk) => (chunk.name === 'player' || (chunk.isEntry && chunk.name === 'index') ? '"use client";' : ''),
       },

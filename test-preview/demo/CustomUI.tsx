@@ -1,7 +1,3 @@
-// ─── Custom UI demo ───────────────────────────────────────────────────────────
-// The same editor with the library's own UI, or with parts swapped through `components` — live, no remount.
-// Some replacements wrap the library's part (`Default`), some draw their own, and two toolbar tools are new.
-
 import { useState } from 'react'
 import { BadgeCheck, Check, Sigma } from 'lucide-react'
 import { useEditorValue, useSynTextEditor } from '@syn/react'

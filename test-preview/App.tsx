@@ -1,15 +1,3 @@
-// ─── Dev page ────────────────────────────────────────────────────────────────
-// Demos of the instance API:
-//   word      — the full preset as a page on a desk, media gallery over in-memory storage
-//   comment   — "basic": text weight and lists only, controlled, with the stored value rendered beside it
-//   minimal   — "minimal", borderless, a one-line feel
-//   themed    — `vars`, Tailwind `classNames`, and a theme switch, live
-//   viewer    — the server-safe half: SynTextView and toHTML side by side
-//   custom    — a toolbar of the host's own, built from the exported tools
-//   ui        — parts of the UI swapped for the host's own components (`components`), live
-//
-// Every one of them is `useSynTextEditor(config)` + `{editor.render()}`.
-
 import { useEffect, useMemo, useState } from 'react'
 import { Bold, CalendarDays, Hash, Italic, Sparkles } from 'lucide-react'
 import { useEditorValue, useSynTextEditor } from '@syn/react'
