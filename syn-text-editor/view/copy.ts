@@ -1,6 +1,6 @@
 /**
- * Copy plain text to the clipboard: the async Clipboard API, else a hidden textarea and `execCommand("copy")` (pages
- * served over plain http, older browsers). Resolves whether it worked.
+ * Copy text, falling back to `execCommand` where the Clipboard API is missing (plain http, older browsers). Resolves
+ * whether it worked.
  */
 export async function copyText(text: string): Promise<boolean> {
   if (typeof document === "undefined") return false;

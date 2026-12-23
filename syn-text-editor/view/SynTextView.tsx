@@ -1,8 +1,3 @@
-// ─── The viewer ───────────────────────────────────────────────────────────────
-// Shows a document the editor wrote — drawn as React elements with the same classes and styles the editor uses,
-// never as HTML, so nothing in a document can inject markup. No hooks and no browser APIs: it renders in a React
-// Server Component as happily as in the browser.
-
 import { createElement, type ComponentType, type CSSProperties, type ReactNode } from "react";
 import { VideoPlayer, type VideoPlayerProps } from "./VideoPlayer";
 import { blockText, isAtom, toDoc, type Block, type Cell, type RichDoc, type Span } from "../core/model";
@@ -26,10 +21,7 @@ export interface SynTextViewProps {
   linkTarget?: "_blank" | "_self";
   /** The editor's `fonts` option: the faces this document uses that have a `src` are loaded with it. */
   fonts?: FontsConfig;
-  /**
-   * Your own parts — the same `components` as the editor's (only `VideoPlayer` is used here). A replacement gets
-   * the props plus `Default`, the library's player.
-   */
+  /** Your own parts, as in the editor's `components`. A replacement gets the props plus `Default`, the library's player. */
   components?: { VideoPlayer?: ComponentType<VideoPlayerProps & { Default: ComponentType<VideoPlayerProps> }> };
   /** The editor's `numbering` option: digits and ending of ordered lists. */
   numbering?: ListNumbering;
@@ -41,6 +33,10 @@ export interface SynTextViewProps {
 
 const dataProps = (b: Block) => Object.fromEntries(Object.entries(blockData(b)).map(([k, v]) => [`data-${k}`, v]));
 
+/**
+ * Shows a document as React elements, never as HTML, so it can't inject markup. No hooks or browser APIs: it renders in
+ * a Server Component.
+ */
 export function SynTextView({ value, className, style, theme = "inherit", density, fallback = null, linkTarget = "_blank", fonts, components, code, numbering, cards }: SynTextViewProps) {
   const doc = toDoc(value);
   if (!doc || !doc.blocks.some((b) => isAtom(b) || b.spans.some((s) => s.text.trim()))) return <>{fallback}</>;

@@ -1,9 +1,3 @@
-/**
- * Code blocks in stored HTML: `toHTML` writes them with their header, lines and colours (all CSS), and this adds
- * the Copy button — the one part that needs script. Call it once the HTML is on the page, like `mountPlayers`.
- *
- *   useEffect(() => mountCode(ref.current!), [html]);
- */
 import { copyText } from "./copy";
 
 const svg = (paths: string) =>

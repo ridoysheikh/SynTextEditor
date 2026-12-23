@@ -1,8 +1,4 @@
 "use client";
-// ─── <VideoPlayer> ────────────────────────────────────────────────────────────
-// The viewer's video: the library's player (./player) around a <video>. Its own client module, so the viewer —
-// a Server Component — can render it: on the server it draws the thumbnail and a play button, and the controls
-// arrive when it hydrates.
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import { mountPlayer, PLAYER_ICONS } from "./player";
@@ -19,6 +15,7 @@ export interface VideoPlayerProps {
   style?: CSSProperties;
 }
 
+/** A client module of its own, so the viewer stays a Server Component. Controls arrive when it hydrates. */
 export function VideoPlayer({ src, poster, label, clickToPlay = true, className, style }: VideoPlayerProps) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => (ref.current ? mountPlayer(ref.current, { clickToPlay, label }) : undefined), [src, clickToPlay, label]);

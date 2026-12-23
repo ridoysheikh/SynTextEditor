@@ -1,5 +1,4 @@
-// The server-safe half: the document model, HTML in and out, and the viewer. No hooks, no "use client", no
-// editor — import from "@syntext/react/view" in a Server Component to render or convert stored documents.
+// Server-safe: nothing exported here may need the editor or its hooks.
 
 export { SynTextView } from "./view/SynTextView";
 export type { SynTextViewProps } from "./view/SynTextView";

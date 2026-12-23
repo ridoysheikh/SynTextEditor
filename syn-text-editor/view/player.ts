@@ -1,14 +1,3 @@
-// ─── The video player ─────────────────────────────────────────────────────────
-// A small player drawn by the library instead of the browser's controls: a play button over the thumbnail, then
-// a slim bar — play, time, seek (with buffered range and a hover time), volume, speed, full screen — that fades
-// while the video plays. Plain DOM, no React: the editor's surface, the viewer's <VideoPlayer> and static HTML
-// from `toHTML` (via `mountPlayers`) all use it. Styled by `.se-player*` classes and `--se-player-*` variables.
-//
-// Markup it takes:  <div class="se-player"><video src="…" poster="…"></video></div>
-//
-// Keys (when the player has focus): Space / K play-pause · ← → 5 s · J / L 10 s · ↑ ↓ volume · M mute ·
-// F full screen · Home / End · 0–9 jump to 0–90 %.
-
 export interface PlayerOptions {
   /** A click on the picture plays / pauses (default true). The editor turns it off: there a click selects. */
   clickToPlay?: boolean;
@@ -270,19 +259,13 @@ export function mountPlayer(root: HTMLElement, opts: PlayerOptions = {}): () => 
   };
 }
 
-/**
- * Draw the player into every `.se-player` under `scope` that doesn't have it yet — for HTML from `toHTML` or your
- * own markup. Returns a function that takes them all out.
- */
+/** Draw the player into every `.se-player` under `scope` that lacks it. Returns a function that takes them all out. */
 export function mountPlayers(scope: ParentNode = document, opts?: PlayerOptions): () => void {
   const offs = Array.from(scope.querySelectorAll<HTMLElement>(".se-player")).map((p) => mountPlayer(p, opts));
   return () => offs.forEach((f) => f());
 }
 
-/**
- * The frame a video shows now, as an image — for a thumbnail. A video from another site can only be read if its
- * server allows it (CORS); then this rejects with a message that says so.
- */
+/** The frame a video shows now, as an image. Rejects when the video's server doesn't allow reading it (CORS). */
 export async function captureFrame(video: HTMLVideoElement, { type = "image/jpeg", quality = 0.85, maxWidth = 1280 } = {}): Promise<Blob> {
   const ready = (v: HTMLVideoElement) => new Promise<void>((res, rej) => {
     if (v.readyState >= 2) return res();

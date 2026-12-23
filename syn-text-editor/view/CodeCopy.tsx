@@ -1,12 +1,10 @@
 "use client";
-// ─── <CodeCopy> ───────────────────────────────────────────────────────────────
-// The Copy button of a code block in the viewer. Its own client module, so the viewer stays a Server Component:
-// on the server it draws the button, and it copies once it hydrates.
 
 import { useEffect, useState } from "react";
 import { copyText } from "./copy";
 import { COPY_ICON, COPIED_ICON } from "./code-mount";
 
+/** A client module of its own, so the viewer stays a Server Component. */
 export function CodeCopy({ text }: { text: string }) {
   const [done, setDone] = useState(false);
   useEffect(() => {
