@@ -13,4 +13,5 @@ scripts/
 legacy/
 .claude/
 CLAUDE.md
+plan/
 *.local.*
