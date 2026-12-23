@@ -1,7 +1,4 @@
 "use client";
-// ─── The editor's UI ──────────────────────────────────────────────────────────
-// What `editor.render()` mounts: toolbar, find bar, the writing surface (the engine runs on it), the floating
-// bar, status bar and dialogs. Everything reads the instance; nothing is passed in but the instance.
 
 import { useEffect, useRef, useState } from "react";
 import { useEditorValue } from "./hooks";

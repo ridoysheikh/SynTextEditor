@@ -1,12 +1,3 @@
-/**
- * The editor. The document model is the truth: keys, deletes, paste, drop and the toolbar run an operation
- * (core/ops) on it and the surface redraws the blocks that changed. The browser edits the DOM itself only where it
- * must — an input method composing (Bangla, Chinese…), autocorrect — and the result is read back into the model.
- *
- * Text commands run on a "view": the main document, or — while the caret is in a table cell — a one-block document
- * made from that cell, written back into the table after. So every format, the clipboard and undo work in cells
- * with no code of their own.
- */
 import { clipboardHtml, parseHtml } from "../core/html";
 import { cleanLang, nextIndent, type CodeOptions } from "../core/code";
 import {
@@ -79,6 +70,10 @@ const hasHighlights = () => typeof CSS !== "undefined" && "highlights" in CSS &&
 /** An atom may not end the document — there'd be nowhere to type after it. */
 const withTail = (d: RichDoc): RichDoc => (isAtom(d.blocks[d.blocks.length - 1]) ? { version: 1, blocks: [...d.blocks, emptyBlock()] } : d);
 
+/**
+ * The model is the truth: input runs an operation on it and the surface redraws. The browser edits the DOM itself only
+ * for input methods and autocorrect, and that is read back into the model.
+ */
 export class RichEngine {
   doc: RichDoc;
   sel: Sel = caret({ b: 0, o: 0 });
@@ -143,10 +138,7 @@ export class RichEngine {
     this.root.querySelectorAll<HTMLElement>("td[data-r],th[data-r]").forEach((td) => { td.contentEditable = readOnly ? "false" : "true"; });
   }
   get isReadOnly() { return this.readOnly; }
-  /**
-   * The size a block's text is drawn at when no size is set on it. The stylesheet decides (`--se-content-size`,
-   * `--se-h1-size`…), so a host that changes them gets a size box and steppers that agree with the page.
-   */
+  /** The size of a block with none set, read from the stylesheet so the size box agrees with a host's variables. */
   baseSize: ops.BaseSize = (type) => {
     const v = { h1: "--se-h1-size", h2: "--se-h2-size", h3: "--se-h3-size", h4: "--se-h4-size", code: "--se-code-size" }[type as string] ?? "--se-content-size";
     const px = parseFloat(getComputedStyle(this.root).getPropertyValue(v));
@@ -157,10 +149,7 @@ export class RichEngine {
   /** What the editor allows from now on (typing, paste, shortcuts). */
   setSchema(schema: Schema) { this.opts.schema = schema; }
 
-  /**
-   * Before a context menu: an image, video, file, rule or table under the pointer is selected as a whole (as a
-   * click would); otherwise the browser's selection — which a right-click may have just moved — is read in.
-   */
+  /** Before a context menu: select the atom under the pointer, or read in the selection the right-click may have moved. */
   prepareContextMenu(target: Element | null) {
     const blockEl = target ? Array.from(this.root.children).find((k) => k.contains(target)) : undefined;
     if (blockEl && !target!.closest("td,th")) {
@@ -224,7 +213,7 @@ export class RichEngine {
   }
   private atomSel = (b: number): Sel => ({ anchor: { b, o: 0 }, focus: { b: b + 1, o: 0 } });
 
-  // ── the view: the main document, or the cell the caret is in ─────────────
+  /** The main document, or the cell the caret is in as a one-block document, so every command works in cells too. */
   private view(): { doc: RichDoc; sel: Sel } {
     if (this.cell) return { doc: cellDoc(cellAt(this.doc, this.cell.ref)), sel: this.cell.sel };
     return { doc: this.doc, sel: this.sel };
@@ -693,10 +682,7 @@ export class RichEngine {
     this.commit(ops.updateBlock(this.doc, b, clean), this.sel, "other");
   }
 
-  /**
-   * Tab in code: with a caret, two spaces; over several lines (or with Shift), every line the selection touches
-   * moves a step right or left — the selection keeps covering the same text.
-   */
+  /** Tab in code: two spaces at a caret; over several lines, or with Shift, every line touched moves a step. */
   private indentCode(dir: 1 | -1) {
     const [from, to] = ordered(this.sel);
     if (dir > 0 && !cmp(from, to)) { this.typeText("  "); return; }
@@ -847,11 +833,7 @@ export class RichEngine {
   insertBlocks(blocks: Block[]) { this.insertFragment(blocks.map((b) => cleanBlock(b, this.opts.schema)).filter((b): b is Block => !!b)); }
 
   // ── caret context and range edits ────────────────────────────────────────
-  /**
-   * Where the caret is, for inline completion popups: the text of its block, the offset into it, and its box on
-   * screen (viewport px). Null when there is no caret in text (nothing focused yet, or an image is selected).
-   * Inside a table cell, the block is the cell's paragraph (`block` 0).
-   */
+  /** The caret's text, offset and box, for completion popups; null when there is none. In a table cell, `block` is 0. */
   caretContext(): { block: number; index: number; text: string; rect: DOMRect | null } | null {
     const { doc, sel } = this.view();
     const at = sel.focus;
@@ -884,10 +866,7 @@ export class RichEngine {
     const el = n instanceof HTMLElement ? n : n.parentElement;
     return el ? el.getBoundingClientRect() : null;
   }
-  /**
-   * Replace characters `[from, to)` of a block with `text`, keeping the formatting of the text they replace, and
-   * leave the caret after it. `block` defaults to the caret's block (offsets as `caretContext` reports them).
-   */
+  /** Replace characters `[from, to)` of a block (default: the caret's), keeping their formatting; the caret goes after. */
   replaceRange(from: number, to: number, text: string, block?: number) {
     if (this.readOnly) return;
     const { doc, sel } = this.view();
@@ -910,9 +889,8 @@ export class RichEngine {
   private marked: string[] = [];
   private static markRanges = new Map<RichEngine, Range[]>();
   /**
-   * Highlight every occurrence of these phrases (case-insensitive) — a spam check, a style checker. Drawn with CSS
-   * Custom Highlights, so nothing enters the document: `getHTML()`, `getValue()` and undo never see them. Returns
-   * the number of matches; browsers without the Highlight API still count but draw nothing.
+   * Highlight phrases with CSS Custom Highlights, so nothing enters the document. Returns the number of matches, also in
+   * browsers that can't draw them.
    */
   markPhrases(phrases: string[]): number {
     this.marked = Array.from(new Set(phrases.map((p) => p.trim()).filter((p) => p.length >= 2)));
@@ -1312,11 +1290,7 @@ export class RichEngine {
     e.preventDefault();
     this.selectAtom(b);
   }
-  /**
-   * Drag a handle of an image or video. Sizes are px, from 20 up, with no upper bound (the page scrolls sideways).
-   * A corner keeps the proportions — Shift frees them; the left / right handles change the width, the top / bottom
-   * ones the height (which then stays fixed, and the picture is stretched or fitted into it).
-   */
+  /** Drag a handle of an image or video. A corner keeps the proportions unless Shift is held; a side changes one dimension. */
   private startResize(e: MouseEvent, b: number, el: HTMLElement, dir: string) {
     const fig = el.querySelector<HTMLElement>(".se-figure");
     const media = fig?.querySelector<HTMLElement>("img, .se-player");

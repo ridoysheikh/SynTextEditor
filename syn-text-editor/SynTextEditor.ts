@@ -1,8 +1,3 @@
-// ─── The editor instance ─────────────────────────────────────────────────────
-// What `useSynTextEditor(config)` returns, and the whole API: read and write the document, run commands, listen
-// to events, open the editor's dialogs. `render()` mounts the UI. No provider, no context, nothing drilled —
-// pass the instance wherever it is needed.
-
 import type { CSSProperties, ReactElement, ReactNode } from "react";
 import { createElement } from "react";
 import { toHTML, type HtmlOptions } from "./core/html";
@@ -33,8 +28,6 @@ export type ThemeVars = Partial<Record<
   | "danger" | "popover" | "dialog" | "field" | "field-border" | "link" | "code-bg" | "code-text" | "pre-bg" | "quote-bar"
   | "table-border" | "table-head" | "radius" | "radius-sm" | "font" | "font-mono" | "content-font" | "btn" | "pad-x" | "pad-y"
   | "block-gap" | "list-indent" | (string & {}), string>>;
-
-// ── the right-click menu ────────────────────────────────────────────────────
 
 /** What was right-clicked. */
 export type ContextTarget = "text" | "link" | "image" | "video" | "file" | "rule" | "table" | "cell" | "card";
@@ -69,9 +62,8 @@ export type ContextMenuItem = "separator" | {
 };
 export interface ContextMenuConfig {
   /**
-   * Which rows to show. A list of built-in ids picks and orders them (ids that don't apply to what was clicked are
-   * skipped). A function gets the context and the default rows and returns the rows to show — filter, reorder, add
-   * your own. Returning an empty list (or null) lets the browser's own menu open instead.
+   * Which rows to show: a list of built-in ids, or a function of the context and the default rows. An empty list (or
+   * null) lets the browser's own menu open.
    */
   items?: (ContextItemId | "separator")[] | ((ctx: ContextMenuContext, defaults: ContextMenuItem[]) => ContextMenuItem[] | null | undefined);
   /** Shift + right-click opens the browser's own menu (default true). */
@@ -83,10 +75,7 @@ export interface UploadConfig {
   accept?: string;
   /** Largest file, in bytes (default 25 MB). */
   maxSize?: number;
-  /**
-   * Without storage, images and video up to this many bytes go into the document as data URLs (default 1 MB;
-   * 0 turns it off). They make the document heavy — configure storage for real use.
-   */
+  /** Without storage, images and video up to this many bytes are inlined as data URLs (default 1 MB; 0 turns it off). */
   inlineLimit?: number;
 }
 
@@ -102,10 +91,7 @@ export interface SynTextEditorConfig {
 
   /** The right-click menu: `false` keeps the browser's own; an object chooses and adds items. Default: on. */
   contextMenu?: boolean | ContextMenuConfig;
-  /**
-   * Your own components for any part of the UI — buttons, menus, dialogs, the colour picker, the toolbar, single
-   * tools… Each gets the part's props plus `Default` (the library's). See `SynComponents`.
-   */
+  /** Your own components for any part of the UI. Each gets the part's props plus `Default` (the library's). */
   components?: ComponentsConfig;
 
   /** "full" (a word processor, default), "standard", "basic" (text weight and lists), "minimal". */
@@ -113,9 +99,8 @@ export interface SynTextEditorConfig {
   /** What the document may hold — overrides the preset's. Paste and shortcuts keep to it too. */
   formats?: Format[];
   /**
-   * Card kinds of your own, beside the built-in ones (callout, button, feature, testimonial, signature, banner). A
-   * kind with a built-in's id replaces it. Pass the same list to `<SynTextView cards>` and `toHTML(doc, { cards })`.
-   * Needs the `card` format. See `docs/cards.md`.
+   * Card kinds of your own; one with a built-in's id replaces it. Needs the `card` format. Pass the same list to
+   * `<SynTextView cards>` and `toHTML(doc, { cards })`.
    */
   cards?: CardKind[];
   /** The toolbar's groups of tools — overrides the preset's. `false` hides it. */
@@ -163,33 +148,22 @@ export interface SynTextEditorConfig {
   sizes?: number[];
   /** Digits and ending of ordered lists, e.g. Bangla: `{ digits: "০১২৩৪৫৬৭৮৯", suffix: "।" }`. */
   numbering?: ListNumbering;
-  /**
-   * Draw the document as a sheet of paper on a desk, with the header and footer given to `render()` on the same sheet.
-   * Sizes are the sheet's own; `zoom` scales the whole sheet to the room there is, as a word processor's does.
-   */
+  /** Draw the document as a sheet of paper, with the header and footer given to `render()` on it. `zoom` scales the sheet. */
   page?: PageOptions;
   /** Undo steps kept (default 300). */
   history?: number;
-  /**
-   * A pasted address of an image or video (`.png`, `.mp4`…), alone on an empty line, becomes the picture or video
-   * instead of text. Default false; Ctrl+Shift+V always pastes plain text. Live.
-   */
+  /** A pasted image or video address, alone on an empty line, becomes the picture or video. Default false. Live. */
   embedUrls?: boolean;
   /**
-   * How dialogs are shown: `"dialog"` (default, centred) or `"sheet"` (a panel from the right edge — its top
-   * offset is `--se-sheet-top`). An object chooses per dialog: `{ default: "dialog", gallery: "sheet" }`.
+   * How dialogs open: `"dialog"` (default, centred) or `"sheet"` (a panel from the right edge). An object chooses per
+   * dialog: `{ default: "dialog", gallery: "sheet" }`.
    */
   dialogs?: DialogVariant | Partial<Record<"default" | DialogKind, DialogVariant>>;
-  /**
-   * Code blocks: `highlight: false` draws them without token colours; `languages` lists the ids (`CODE_LANGUAGES`)
-   * the language menu offers, in that order (default: all). Live.
-   */
+  /** `highlight: false` draws code without token colours; `languages` lists the ids the language menu offers. Live. */
   code?: CodeConfig;
   /**
-   * Where menus, pickers and dialogs are drawn. `"auto"` (default): inside the nearest dialog around the editor
-   * (`<dialog>`, `[role="dialog"]`, `[aria-modal]` or your own `[data-se-portal]`), else `<body>` — so they work in a
-   * host's modal, which keeps clicks and focus inside itself. `"body"` always uses `<body>`; an element (or a
-   * function returning one) puts them there.
+   * Where menus and dialogs are drawn. `"auto"` (default): the nearest dialog around the editor (or `[data-se-portal]`),
+   * else `<body>`, so they work in a host's modal. `"body"`, an element or a function returning one overrides that.
    */
   portal?: PortalTarget;
 }
@@ -263,10 +237,7 @@ export interface PageOptions {
   zoom?: number;
 }
 
-/**
- * Options that update after the editor is made — the hook passes them on whenever your props change, and
- * `editor.setOptions()` takes them directly. `value`, `readOnly` and the callbacks are live too (see the hook).
- */
+/** Options `setOptions()` takes, which the hook passes on whenever your props change. */
 export const LIVE_OPTIONS = [
   "preset", "formats", "cards", "toolbar", "statusbar", "stickyToolbar", "toolbarWrap", "placeholder", "maxLength", "minHeight",
   "maxHeight", "variant", "spellCheck", "ariaLabel", "theme", "density", "vars", "classNames", "styles", "colors",
@@ -342,10 +313,7 @@ export class SynTextEditor {
     }
   }
 
-  /**
-   * Change options after the editor is made (see `LIVE_OPTIONS`). Formats apply to what's typed and pasted from now
-   * on — the document already written is kept as it is.
-   */
+  /** Change options after the editor is made (see `LIVE_OPTIONS`). New formats don't alter what is already written. */
   setOptions(patch: LiveOptions, { silent = false }: { silent?: boolean } = {}) {
     const changed = new Set<string>();
     for (const [k, v] of Object.entries(patch)) {
@@ -444,27 +412,22 @@ export class SynTextEditor {
   isEmpty(): boolean { return isEmptyDoc(this.getDoc()); }
   getState(): EditorState | null { return this.engine?.getState() ?? null; }
   getSelection(): Sel | null { return this.engine?.getSelection() ?? null; }
-  /**
-   * The document as numbered rows — block index, type, text, length, list kind — to say where something goes
-   * ("after row 3", "at the end of row 5") and to read back what is there. Atoms (pictures, tables, cards) are rows too,
-   * with `atom: true`.
-   */
+  /** The document as numbered rows (index, type, text, length, list kind). Pictures, tables and cards have `atom: true`. */
   getOutline(): OutlineRow[] { return outline(this.getDoc()); }
   /** Where a phrase is, in reading order (case-insensitive unless asked). Text blocks only; a phrase never spans two. */
   find(phrase: string, caseSensitive = false): FoundRange[] {
     return findAll(this.getDoc(), phrase, caseSensitive).map(([a, z]) => ({ b: a.b, from: a.o, to: z.o }));
   }
   /**
-   * Put the caret at offset `from` of block `b`, or select `[from, to)` there, and focus the writing area. Typing,
-   * `insertText` and Enter then act at that place; nothing is rewritten. Offsets past the end land on the end.
+   * Put the caret at offset `from` of block `b`, or select `[from, to)`, and focus the writing area. Offsets past the end
+   * land on the end.
    */
   setSelection(b: number, from: number, to: number = from) {
     this.engine?.select({ anchor: { b, o: from }, focus: { b, o: to } });
   }
   /**
-   * The caret in the text it sits in, with its box — for inline completion (`[%{` pickers, @mentions, slash menus).
-   * Null when the editor isn't focused or an image / video / table is selected as a whole. Re-read it on the
-   * `state` event, which fires on every caret move and edit.
+   * The caret's text, offset and box, for inline completion. Null when unfocused or when an atom is selected. Re-read it
+   * on the `state` event.
    */
   getCaretContext(): CaretContext | null {
     const c = this.engine?.caretContext();
@@ -524,13 +487,13 @@ export class SynTextEditor {
   clearFormatting() { this.engine?.clearFormatting(); }
   insertText(text: string) { this.engine?.insertText(text); }
   /**
-   * Replace characters `[from, to)` of a block with `text`, keep the replaced text's formatting, and put the caret
-   * after it. Offsets are those of `getCaretContext()`; `block` defaults to the caret's.
+   * Replace characters `[from, to)` of a block with `text`, keeping their formatting, and put the caret after it.
+   * `block` defaults to the caret's.
    */
   replaceRange(from: number, to: number, text: string, block?: number) { this.engine?.replaceRange(from, to, text, block); }
   /**
-   * Highlight every occurrence of these phrases (case-insensitive), replacing earlier marks. A view of the text —
-   * never in the document, the HTML or undo. Style it with `--se-mark`. Returns the number of matches.
+   * Highlight every occurrence of these phrases (case-insensitive), replacing earlier marks. Never enters the document,
+   * the HTML or undo. Returns the number of matches.
    */
   markPhrases(phrases: string[]): number { return this.engine?.markPhrases(phrases) ?? 0; }
   clearMarks() { this.engine?.clearMarks(); }
@@ -551,17 +514,14 @@ export class SynTextEditor {
     if (src !== null && !poster) { this.fail(new Error("That address can't be used as a thumbnail")); return; }
     this.engine?.updateAtom({ poster }, index);
   }
-  /**
-   * Store an image for use as a thumbnail — through storage, or inline when there's none and it's small enough —
-   * and return its address (null if it was refused or failed; the reason goes to `onError`).
-   */
+  /** Store a thumbnail image, inline when there is no storage, and return its address. Null if it failed; `onError` says why. */
   async uploadThumbnail(file: File): Promise<string | null> {
     const [asset] = await this.uploadFiles([file], null, false, { thumbnail: true });
     return asset ? safePoster(asset.thumbnail ?? asset.url) ?? null : null;
   }
   /**
-   * Make the frame the video at `index` shows now (in the editor) its thumbnail. Resolves true when it worked;
-   * a video from a server that doesn't allow it (CORS) reports why through `onError`.
+   * Make the frame the video at `index` shows now its thumbnail. Resolves false, with the reason in `onError`, when the
+   * video's server doesn't allow it (CORS).
    */
   async captureThumbnail(index: number, video?: HTMLVideoElement | null): Promise<boolean> {
     const el = video ?? this.engine?.elementOf(index)?.querySelector("video");
@@ -638,9 +598,8 @@ export class SynTextEditor {
   }
   get contextMenuEnabled() { return this.config.contextMenu !== false; }
   /**
-   * Open the right-click menu at a point (viewport px) — by default at the caret. With `target`, the element that
-   * was clicked: an image or table there is selected first, as a right-click does. Returns false when there was
-   * nothing to show (the menu is off, or its items came back empty).
+   * Open the right-click menu at a point (viewport px), by default at the caret. An atom at `target` is selected first.
+   * Returns false when there was nothing to show.
    */
   openContextMenu(x?: number, y?: number, target?: Element | null): boolean {
     const e = this.engine;
@@ -692,10 +651,7 @@ export class SynTextEditor {
     return null;
   }
 
-  /**
-   * Upload files and return what was stored. With `insert`, each goes into the document as it arrives —
-   * after `near` when given (the block they were dropped on), else at the caret.
-   */
+  /** Upload files and return what was stored. With `insert`, each goes in as it arrives: after `near`, else at the caret. */
   async uploadFiles(files: File[], near: Block | null = null, insert = true, { thumbnail = false }: { thumbnail?: boolean } = {}): Promise<Asset[]> {
     const done: Asset[] = [];
     await Promise.all(files.map(async (file) => {
@@ -729,8 +685,8 @@ export class SynTextEditor {
     };
   }
   /**
-   * Push fonts onto the font menu (and load their `src`) — after the ones it has, replacing any with the same
-   * value. With the hook, prefer the `fonts` option; a later change to it replaces what was pushed here.
+   * Add fonts to the font menu and load them, replacing any with the same value. With the hook, prefer the `fonts` option:
+   * a later change to it replaces what was added here.
    */
   addFonts(...fonts: FontOption[]) {
     const keep = this.palette.fonts.filter((f) => !fonts.some((a) => a.value === f.value));

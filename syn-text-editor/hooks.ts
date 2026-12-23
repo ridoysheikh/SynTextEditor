@@ -1,6 +1,4 @@
 "use client";
-// The subscription hook every tool reads the editor through. Kept apart from react.ts so the UI can import it
-// without importing the component tree back.
 
 import { useCallback, useRef, useSyncExternalStore } from "react";
 import type { EventName, SynTextEditor } from "./SynTextEditor";
@@ -17,16 +15,10 @@ function shallowEqual(a: unknown, b: unknown): boolean {
   return true;
 }
 
-/**
- * Subscribe a component to editor events and render what `select` reads. The component updates only when the
- * selected value changes (shallowly), so `useEditorValue(editor, ["change"], (e) => e.getWords())` re-renders on
- * a word count change, not on every keystroke.
- *
- * `select` is held in a ref (an inline arrow changes identity every render; depending on it would loop
- * `useSyncExternalStore`), and its result is cached shallowly (getters build fresh objects).
- */
+/** Read editor state in a component, which re-renders only when the selected value changes (shallowly). */
 export function useEditorValue<T>(editor: SynTextEditor, events: EventName[], select: (editor: SynTextEditor) => T): T {
   const key = events.join(",");
+  // An inline `select` changes identity every render, which would loop useSyncExternalStore.
   const selectRef = useRef(select);
   selectRef.current = select;
   const subscribe = useCallback((onChange: () => void) => {

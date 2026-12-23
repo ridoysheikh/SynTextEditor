@@ -1,7 +1,6 @@
 /**
- * Setting the selection from code never scrolls, so after an edit the caret can sit past the edge of
- * a scrolling editor (the end of a long paste, typing at the bottom). How far to scroll to show it:
- * positive is down, negative up, zero when it is already inside.
+ * How far to scroll to show the caret: positive is down, zero when it is in view. Needed because setting the selection
+ * from code never scrolls.
  */
 export function scrollDelta(caret: { top: number; bottom: number }, box: { top: number; bottom: number }, pad = 8): number {
   if (caret.bottom > box.bottom - pad) return caret.bottom - box.bottom + pad;

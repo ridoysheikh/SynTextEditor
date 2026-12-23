@@ -1,10 +1,3 @@
-/**
- * The editor's surface: model blocks → DOM (the same classes and styles the viewer uses), the caret between the
- * two, and reading back what the browser typed itself (an input method composing Bangla or Chinese, autocorrect).
- *
- * Text blocks are plain `div`s. Atoms (rule, image, video, file, table) are `contenteditable=false` islands the
- * caret steps over; a table's cells are editing hosts of their own (`td[contenteditable=true]`).
- */
 import { mountPlayer } from "../view/player";
 import { blockText, isAtom, spansText, type Block, type Cell, type Marks, type Span } from "../core/model";
 import type { Pos } from "../core/ops";
@@ -30,10 +23,8 @@ export function buildBlock(b: Block, code?: CodeOptions, cards?: readonly CardKi
 }
 
 /**
- * A code block: a body of lines (`.se-ln`), each run a span carrying its formats (`data-m`) and its token class.
- * The header and the line numbers are drawn by CSS (`::before`), so the only text in the element is the code —
- * every offset still counts exactly the model's characters. A line's "\n" ends that line's element; an empty last
- * line stands on a `<br data-tail>`.
+ * A code block's lines (`.se-ln`). CSS draws the header and line numbers, so the element's only text is the code and
+ * offsets match the model's. An empty last line stands on a `<br data-tail>`.
  */
 function fillCode(el: HTMLElement, b: Block, code?: CodeOptions) {
   const body = document.createElement("span");
@@ -176,10 +167,7 @@ function buildAtom(el: HTMLElement, b: Block, cards?: readonly CardKind[]) {
 
 const cellsOf = new WeakMap<HTMLElement, Cell>();
 
-/**
- * Bring a table's DOM up to date with its block, keeping every cell element it can — the cell being typed in
- * must survive a redraw, or it would lose focus on each keystroke.
- */
+/** Update a table's DOM, keeping every cell element it can: the cell being typed in would lose focus if replaced. */
 export function patchTable(el: HTMLElement, b: Block) {
   const tbody = el.querySelector("tbody")!;
   const rows = b.rows ?? [];
