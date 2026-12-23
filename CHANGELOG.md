@@ -8,6 +8,8 @@ Install any version from its [GitHub release](https://github.com/ridoysheikh/Syn
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-24
+
 ### Fixed
 
 - **Copying works on plain `http` pages.** "Copy link address", "Copy image address" and Copy in the preview dialog
@@ -319,7 +321,8 @@ The first release.
 - **Docs** — getting started, configuration, theming, customization, components, right-click menu, storage, API
   reference and the document model, in `docs/`.
 
-[Unreleased]: https://github.com/ridoysheikh/SynTextEditor/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/ridoysheikh/SynTextEditor/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/ridoysheikh/SynTextEditor/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/ridoysheikh/SynTextEditor/compare/v1.3.2...v1.4.0
 [1.3.2]: https://github.com/ridoysheikh/SynTextEditor/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/ridoysheikh/SynTextEditor/compare/v1.3.0...v1.3.1
