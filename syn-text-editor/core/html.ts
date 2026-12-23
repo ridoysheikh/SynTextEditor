@@ -1,15 +1,3 @@
-/**
- * HTML in and out.
- *
- * Out (`toHTML`, pure strings — runs on a server): `"class"` writes `se-*` classes for pages that load layout.css;
- * `"inline"` writes self-contained inline styles for email, other apps and the clipboard.
- *
- * In (`parseHtml`, browser only — DOMParser): pasted HTML from Word, Google Docs, web pages or another editor is
- * read into the model — bold, italic, underline, strike, sizes (px / pt / em / %), exact colours, fonts, alignment,
- * headings, lists, checklists, links, tables, images and video; everything else is dropped. HTML this editor wrote
- * (either mode) reads back to the same document — its classes, palette variables and data attributes are understood
- * — so a body can be stored as HTML and opened again. Clipboard HTML also carries the exact blocks in `data-syn`.
- */
 import {
   BLOCK_SIZE, cleanBlock, clampSize, clampPx, FULL_SCHEMA, isAtom, normaliseSpans, safeFont, safeLink, safePoster, safeSrc,
   type Block, type BlockType, type Cell, type Marks, type Schema, type Span,
@@ -50,10 +38,7 @@ function spanHtml(s: Span, inline: boolean): string {
 }
 const spansHtml = (spans: Span[], inline: boolean) => spans.map((s) => spanHtml(s, inline)).join("");
 
-/**
- * A code block in class mode: `<pre><code>` with one `.se-ln` per line, tokens as `se-tk-*` classes. Line breaks are
- * real newlines inside each line (not `<br>`), so any reader of the HTML still gets the code's text.
- */
+/** A code block in class mode. Lines end in real newlines, not `<br>`, so any reader of the HTML still gets the code's text. */
 function codeHtml(b: Block, opts: CodeOptions | undefined): string {
   const lines = codeLines(b.spans, blockLanguage(b), opts).map((line) => {
     const inner = line.map((pc) => {
@@ -78,10 +63,7 @@ function dataAttrs(b: Block): string {
 const mediaData = (b: Block) =>
   `${b.w ? ` data-w="${b.w}"` : b.width ? ` data-pct="${b.width}"` : ""}${b.h ? ` data-h="${b.h}"` : ""}${b.fit ? ` data-fit="${b.fit}"` : ""}`;
 
-/**
- * The style of the picture (or the player's box): its width when the block isn't floating, a fixed height and how
- * it fills it. In email, widths never pass the message width (`max-width:100%`), since there is no page to scroll.
- */
+/** The style of the picture or player. In email, widths stop at the message's (`max-width:100%`): no page to scroll. */
 function mediaStyle(b: Block, inline: boolean, extra: Record<string, string> = {}): string {
   const st: Record<string, string> = {};
   if (!b.wrap) {
@@ -275,7 +257,7 @@ function codeFields(el: HTMLElement): Partial<Block> {
   return f;
 }
 
-/** Pasted HTML → blocks, kept to what `schema` allows. */
+/** HTML (pasted, or written by `toHTML`) → blocks, kept to what `schema` allows. Browser only. */
 export function parseHtml(html: string, schema: Schema = FULL_SCHEMA): Block[] {
   const body = new DOMParser().parseFromString(html, "text/html").body;
   const own = body.querySelector("[data-syn]");

@@ -1,7 +1,3 @@
-/**
- * Editing as pure functions: (document, selection) in → new document and caret out. Blocks that don't change
- * keep their identity, so the editor redraws only what changed. No DOM here.
- */
 import {
   BLOCK_SIZE, blockLength, blockText, clampSize, emptyBlock, isAtom, MAX_INDENT, marksOf, normaliseSpans, spansLength,
   type Align, type Block, type BlockType, type ListKind, type MarkKey, type Marks, type RichDoc, type Span, type TextType, type Toggle,
@@ -10,6 +6,7 @@ import { codeLanguage } from "./code";
 
 export interface Pos { b: number; o: number }
 export interface Sel { anchor: Pos; focus: Pos }
+/** Blocks that didn't change keep their identity, so the editor redraws only what did. */
 export interface Result { doc: RichDoc; pos: Pos }
 
 export const cmp = (a: Pos, b: Pos) => a.b - b.b || a.o - b.o;
@@ -356,10 +353,7 @@ export function moveBlock(d: RichDoc, b: number, delta: -1 | 1): Result {
   return { doc: withBlocks(d, blocks), pos: { b: to, o: 0 } };
 }
 
-/**
- * An atom (rule, image, table…) at the caret: an empty line becomes it, otherwise it goes after the caret's block
- * (splitting the block when the caret is mid-text). A line to write on always follows it.
- */
+/** Put an atom at the caret: in place of an empty line, else after the caret's block, splitting it mid-text. */
 export function insertAtom(d: RichDoc, p: Pos, atom: Block): Result {
   const blocks = d.blocks.slice();
   const cur = blocks[p.b];
@@ -416,8 +410,6 @@ export function autoFormat(d: RichDoc, p: Pos, allowed: (f: Partial<Block>) => b
   blocks[p.b] = { ...b, ...hit, spans: sliceSpans(b.spans, p.o, blockLength(b)) };
   return { doc: withBlocks(d, blocks), pos: { b: p.b, o: 0 } };
 }
-
-// ── find ─────────────────────────────────────────────────────────────────────
 
 /** Every match of `query` in the text blocks (case-insensitive unless asked). */
 export function findAll(d: RichDoc, query: string, caseSensitive = false): [Pos, Pos][] {

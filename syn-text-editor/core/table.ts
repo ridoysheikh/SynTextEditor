@@ -1,7 +1,3 @@
-/**
- * Tables as pure functions. A table is one block; its cells hold spans. Editing inside a cell runs the ordinary
- * text ops on a one-block document made from the cell (`cellDoc`) and writes the result back (`withCell`).
- */
 import { emptyCell, normaliseSpans, type Block, type Cell, type RichDoc, type Span } from "./model";
 import { withBlocks, type Result } from "./ops";
 

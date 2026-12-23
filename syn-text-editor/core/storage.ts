@@ -1,9 +1,3 @@
-/**
- * Media storage. The editor keeps no files: the host hands it four operations — upload (PUT/POST), list, get,
- * delete — either as functions (`StorageAdapter`) or as REST endpoints (`createRestStorage`). The gallery,
- * paste/drop uploads and the media tools all go through these.
- */
-
 /** One stored file, as the host's API describes it. */
 export interface Asset {
   id: string;
@@ -49,8 +43,6 @@ export function kindOfPath(url: string): AssetKind | null {
   if (/\.(mp4|webm|og[gv]|mov|m4v)$/.test(path)) return "video";
   return /\.[a-z0-9]{2,5}$/.test(path) ? "file" : null;
 }
-
-// ── REST ─────────────────────────────────────────────────────────────────────
 
 export interface RestEndpoint { url: string; method?: string }
 export interface RestStorageOptions {
@@ -138,12 +130,7 @@ export function createRestStorage(o: RestStorageOptions): StorageAdapter {
   return adapter;
 }
 
-// ── in memory ────────────────────────────────────────────────────────────────
-
-/**
- * Storage that lives in the page (object URLs) — for demos, tests and prototypes before a backend exists.
- * `latency` (ms) makes uploads report progress over that long.
- */
+/** Storage in the page (object URLs), for demos and tests. `latency` (ms) makes uploads report progress over that long. */
 export function createMemoryStorage(opts: { latency?: number; seed?: Asset[] } = {}): StorageAdapter {
   const items: Asset[] = [...(opts.seed ?? [])];
   const wait = (ms: number, signal?: AbortSignal) => new Promise<void>((res, rej) => {

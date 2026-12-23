@@ -1,16 +1,3 @@
-/**
- * Cards: blocks made of a few named fields instead of a run of text — a callout, a button, a feature with a
- * picture, a testimonial, a signature, a banner. A card is data (`{ type: "card", card: "callout", data: { … } }`);
- * the card *kind* says which fields it has, how each is checked and how it is written as HTML. The editor fills the
- * fields in through a dialog, so a card is never half-edited in the page.
- *
- * Your own kinds are the extension point: `cards: [myKind]` on the editor (and the viewer, and `toHTML`) adds them or
- * replaces a built-in with the same id. A kind is plain data and pure functions, so it also runs on a server.
- *
- * `html(data, { inline })` writes the markup. `inline: true` is for email and other apps: tables with inline styles
- * and nothing that needs a stylesheet. `inline: false` writes `se-card-*` classes the library's stylesheet draws
- * (and themes). Always escape what you write — `esc`, `text` and `lines` are exported for that.
- */
 import { safeColor, safeLink, safeSrc } from "./model";
 
 export type CardFieldType = "text" | "textarea" | "url" | "image" | "select" | "color" | "switch";
@@ -318,10 +305,7 @@ export function cardPlain(kind: CardKind, data: CardData): string {
 /** The kind's starting values. */
 export const newCardData = (kind: CardKind): CardData => cleanCardData(kind, kind.defaults ?? {});
 
-/**
- * A card block as HTML. The outer element carries the kind and the data, so the same HTML reads back into the same
- * card (`parseHtml`) — in either mode, and after the page's own styles have been applied.
- */
+/** A card block as HTML. The outer element carries the kind and data, so `parseHtml` reads the same card back. */
 export function cardHtml(b: { card?: string; data?: CardData }, inline: boolean, extra?: readonly CardKind[] | null): string {
   const kind = cardKind(b.card, extra);
   if (!kind) return "";

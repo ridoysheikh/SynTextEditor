@@ -1,12 +1,3 @@
-/**
- * The document: a list of blocks, each a list of spans (a run of text and its formats). Never HTML — the editor
- * edits this, the viewer draws it, `toHTML` writes it out. Tables and media are blocks too ("atoms": the caret
- * steps over them; table cells hold their own spans).
- *
- *   { version: 1, blocks: [{ type: "h2", spans: [{ text: "Care" }] },
- *                          { type: "p", list: "bullet", spans: [{ text: "Cotton ", bold: true }, { text: "100%", size: 18 }] },
- *                          { type: "image", src: "https://…/a.jpg", width: 60, spans: [] }] }
- */
 import { cleanLang } from "./code";
 import { cardKind, cardPlain, cleanCardData, type CardData, type CardKind } from "./cards";
 
@@ -51,7 +42,6 @@ export interface Block {
   /** list nesting, 0–MAX_INDENT */
   indent?: number;
   spans: Span[];
-  // ── media (image / video / file) ──
   src?: string;
   alt?: string;
   caption?: string;
@@ -74,7 +64,6 @@ export interface Block {
   asset?: string;
   /** video: the thumbnail shown before it plays — an image address */
   poster?: string;
-  // ── code ──
   /** code: the language (`CODE_LANGUAGES` id); absent = guessed from the text */
   lang?: string;
   /** code: a file name or title shown in the header instead of the language */
@@ -83,16 +72,15 @@ export interface Block {
   lineNumbers?: false;
   /** code: long lines wrap instead of scrolling sideways */
   lineWrap?: true;
-  // ── card ──
   /** card: the kind's id (`callout`, `button`, … or one of your own) */
   card?: string;
   /** card: the values of the kind's fields */
   data?: CardData;
-  // ── table ──
   rows?: Cell[][];
   /** the first row is a header */
   head?: true;
 }
+/** `{ version: 1, blocks: [{ type: "p", spans: [{ text: "Cotton", bold: true }] }] }` */
 export interface RichDoc { version: 1; blocks: Block[] }
 
 export const MARK_KEYS = ["bold", "italic", "underline", "strike", "code", "script", "size", "font", "color", "highlight", "link"] as const;
@@ -132,8 +120,8 @@ export const MEDIA_MAX = 10000;
 export const clampPx = (n: number) => Math.min(MEDIA_MAX, Math.max(MEDIA_MIN, Math.round(n)));
 
 /**
- * A patch to an image or video, made consistent: a px size replaces a percent one (and the other way round), a fit
- * needs a height, wrapping needs a left or right alignment, a link belongs to images. `prev` is the block it applies to.
+ * A patch to an image or video, made consistent: px and percent sizes exclude each other, a fit needs a height, wrapping
+ * needs a side, a link belongs to images.
  */
 export function normaliseMedia(prev: Block, patch: Partial<Block>): Partial<Block> {
   const p: Partial<Block> = { ...patch };
@@ -244,10 +232,7 @@ export const plainToDoc = (text: string): RichDoc => ({ version: 1, blocks: plai
 
 // ── the schema: what an editor allows ────────────────────────────────────────
 
-/**
- * Everything a document may hold, by name. An editor configured with a subset keeps only that — what the toolbar
- * offers, what typing shortcuts make, and what survives a paste from Word.
- */
+/** Everything a document may hold, by name. An editor with a subset keeps only that, also from a paste. */
 export type Format =
   | Toggle | "script" | "size" | "font" | "color" | "highlight" | "link"
   | TextType | "bullet" | "ordered" | "check" | "align" | "indent"

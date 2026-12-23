@@ -1,8 +1,3 @@
-/**
- * How the model looks, shared by the editor's surface, the viewer and `toHTML`, so what is typed is exactly what
- * is shown. Toggles are `se-*` classes (layout.css); sizes, fonts and colours are inline styles whose palette
- * colours read `--se-c-*` / `--se-hl-*` variables, so a theme recolours stored documents too.
- */
 import { BLOCK_SIZE, type Block, type Marks } from "./model";
 import { codeLabel } from "./code";
 
@@ -41,9 +36,8 @@ export interface FontOption {
   /** A CSS `font-family` stack, stored on the text as-is. */
   value: string;
   /**
-   * Where the face comes from, loaded when the editor (or a viewer showing it) needs it: a stylesheet URL (Google
-   * Fonts, Bunny, your own CSS), a font file URL (.woff2 / .woff / .ttf / .otf), or several files by weight and style.
-   * The files are registered under the first family in `value`. Leave it out for faces the page already loads.
+   * Where the face comes from: a stylesheet URL, a font file URL, or several files by weight and style. Files are registered
+   * under the first family in `value`. Leave it out for faces the page already loads.
    */
   src?: string | FontFile[];
 }
@@ -109,10 +103,7 @@ export function usedFonts(fonts: readonly FontOption[], blocks: readonly Block[]
   return fonts.filter((f) => used.has(f.value));
 }
 
-/**
- * Load the fonts' sources into a document (browser only; a no-op on the server). Each stylesheet and face is added
- * once, however many editors ask.
- */
+/** Load the fonts' sources into a document, each once however many editors ask. Does nothing on a server. */
 export function loadFonts(fonts: readonly FontOption[], doc: Document | undefined = typeof document === "undefined" ? undefined : document) {
   if (!doc) return;
   for (const href of fontStylesheets(fonts)) {
@@ -202,11 +193,8 @@ export function blockData(b: Block): Record<string, string> {
 }
 
 /**
- * How an image or video is laid out, as style objects (camelCase keys) for the three places that draw it — the
- * editor's DOM, the viewer and the HTML export:
- * - `outer`: the block's own element, when text wraps around it (it floats, so it carries the width)
- * - `figure`: the figure — the width, unless it wraps
- * - `media`: the picture / player itself — a fixed height and how it fills it
+ * Styles for an image or video. `outer` is the block when text wraps around it (it floats, so it carries the width),
+ * `figure` the figure, `media` the picture or player itself.
  */
 export interface MediaLayout { outer?: Record<string, string>; figure?: Record<string, string>; media?: Record<string, string> }
 export function mediaLayout(b: Block): MediaLayout {

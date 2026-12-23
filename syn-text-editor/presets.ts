@@ -1,7 +1,3 @@
-/**
- * Presets: what an editor allows (its schema) and the toolbar that goes with it. "full" is a word processor;
- * "basic" is text weight and lists, for comments and descriptions. Pass `formats` / `toolbar` to mix your own.
- */
 import { ALL_FORMATS, type Format } from "./core/model";
 
 /** Every control the toolbar knows, by id. */

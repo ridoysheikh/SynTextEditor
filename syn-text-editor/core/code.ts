@@ -1,11 +1,3 @@
-/**
- * Code blocks: languages, a best guess at the language, syntax highlighting and the block cut into lines.
- *
- * Pure (no DOM) — the editor's surface, the viewer and `toHTML` all draw a code block from `codeLines`, so the three
- * look the same and the tokens come out identical on a server. The tokenizer is small and forgiving: it colours
- * comments, strings, numbers, keywords, types, functions, properties, tags and the like for the common languages,
- * and never fails — unknown input is just text.
- */
 import { blockText, type Block, type Marks, type Span } from "./model";
 
 // ── languages ─────────────────────────────────────────────────────────────────
@@ -99,10 +91,8 @@ export function detectLanguage(code: string): string {
 // ── tokens ────────────────────────────────────────────────────────────────────
 
 /**
- * What a run of code is, as a class suffix (`se-tk-k`…):
- * c comment · s string · n number · k keyword · t type / built-in · l literal (true, null…) · f function ·
- * p property / attribute / key · g tag · m meta (decorator, directive, prompt) · v variable · o operator ·
- * r regex / escape · a an added line · d a removed line · h a heading or hunk
+ * c comment, s string, n number, k keyword, t type, l literal, f function, p property, g tag, m meta, v variable,
+ * o operator, r regex or escape, a added line, d removed line, h heading or hunk. Used as a class: `se-tk-k`.
  */
 export type TokenKind = "c" | "s" | "n" | "k" | "t" | "l" | "f" | "p" | "g" | "m" | "v" | "o" | "r" | "a" | "d" | "h";
 export interface Token { start: number; end: number; kind: TokenKind }
@@ -380,7 +370,8 @@ export function codeLabel(b: Block): string {
   return !lang || lang.id === "plain" ? (b.lang ? "Plain text" : "Code") : lang.name;
 }
 
-/** A code block as lines of runs — spans and tokens merged, cut at every line break. Always at least one line. */
+/** A code block as lines of runs — spans and tokens merged, cut at every line break. Always at least one line.
+ * The editor, the viewer and `toHTML` all draw from this, so they look the same. */
 export function codeLines(spans: Span[], lang: string, opts: CodeOptions = {}): CodeLine[] {
   const text = spans.map((s) => s.text).join("");
   const tokens = opts.highlight === false ? [] : tokenize(text, lang);
@@ -418,10 +409,7 @@ export function codeLines(spans: Span[], lang: string, opts: CodeOptions = {}): 
 /** The plain text of a code block — what Copy puts on the clipboard. */
 export const codeText = (b: Block) => blockText(b);
 
-/**
- * The text a new line should start with after `line`: its indentation, one step more after an opening bracket or a
- * colon (Python, YAML).
- */
+/** The text a new line starts with after `line`: its indentation, one step more after an opening bracket or a colon. */
 export function nextIndent(line: string, unit = "  "): string {
   const base = /^[ \t]*/.exec(line)![0];
   return /[{[(:]\s*$/.test(line) ? base + unit : base;

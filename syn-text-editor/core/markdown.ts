@@ -1,14 +1,3 @@
-/**
- * Markdown in and out (GitHub-flavoured), pure strings — runs on a server and in the browser.
- *
- * The document model is smaller than Markdown in a few places (quotes hold only text, headings stop at 4, a picture
- * is a block of its own) and larger in others (underline, colour, size and alignment have no Markdown). Use
- * `MARKDOWN_FORMATS` as the editor's formats so nothing can be made that would not be written, and ask
- * `markdownKeeps` before opening someone's file: it says whether reading and writing it back renders the same page.
- *
- * Text is never turned into HTML: raw HTML in a source is read as text, and only http(s), mailto, tel and relative
- * addresses are kept.
- */
 import { Marked, type Token, type Tokens } from "marked";
 import { codeLanguage } from "./code";
 import { docToPlain, isAtom, normaliseSpans, sameMarks, schemaOf, toDoc, type Block, type Cell, type Format, type Marks, type RichDoc, type Span } from "./model";
@@ -359,8 +348,6 @@ export function toMarkdown(doc: { blocks: Block[] } | null | undefined, opts: Ma
   return out ? `${out}\n` : "";
 }
 
-// ── is it safe to edit? ──────────────────────────────────────────────────────
-
 /** The page a source renders to, with the differences that don't show taken out. */
 function page(source: string, breaks: boolean): string {
   return (parser(breaks).parse(source, { async: false }) as string)
@@ -371,10 +358,7 @@ function page(source: string, breaks: boolean): string {
     .replace(/\s+/g, " ").replace(/> </g, "><").replace(/ (?=<\/)/g, "").trim();
 }
 
-/**
- * Whether reading this Markdown into an editor (limited to `MARKDOWN_FORMATS`) and writing it back renders the same
- * page. False means editing it visually would change it: offer the source instead.
- */
+/** Whether reading this Markdown and writing it back renders the same page. When false, offer the source instead. */
 export function markdownKeeps(source: string, opts: MarkdownOptions = {}): boolean {
   const doc = toDoc({ version: 1, blocks: parseMarkdown(source, opts) } satisfies RichDoc, schemaOf(MARKDOWN_FORMATS));
   return page(source, !!opts.breaks) === page(toMarkdown(doc, opts), !!opts.breaks);
