@@ -3,11 +3,12 @@
 // Lays out groups of tools by id, leaving out any whose format the editor's schema doesn't allow (a "basic"
 // editor given the full layout still shows only bold, italic, lists and links).
 
-import { Fragment, type CSSProperties } from "react";
+import { Fragment } from "react";
 import type { Format } from "../../core/model";
-import { TOOL_FORMAT, type ToolbarLayout, type ToolId } from "../../presets";
+import { TOOL_FORMAT, type ToolId } from "../../presets";
 import type { SynTextEditor } from "../../SynTextEditor";
 import { cx, overridable } from "../primitives";
+import type { ToolbarProps } from "../slots";
 import { Tool } from "./tools";
 
 /** Whether the editor allows what a tool makes. */
@@ -17,14 +18,7 @@ export function toolAllowed(editor: SynTextEditor, id: ToolId | (string & {})): 
   return (Array.isArray(need) ? need : [need]).some((f: Format) => editor.schema.has(f));
 }
 
-function ToolbarBase({ editor, layout, className, style, sticky, wrap }: {
-  editor: SynTextEditor;
-  layout: ToolbarLayout;
-  className?: string;
-  style?: CSSProperties;
-  sticky?: boolean;
-  wrap?: "wrap" | "scroll";
-}) {
+function ToolbarBase({ editor, layout, className, style, sticky, wrap }: ToolbarProps) {
   const groups = layout.map((g) => g.filter((id) => toolAllowed(editor, id))).filter((g) => g.length);
   // A lone "spacer" group splits the bar: what follows is one block pinned to the right, which stays on the
   // right when the bar wraps onto a second row.
